@@ -5,7 +5,7 @@ description: "Every FAP v1 operation and its parameters, from the reference regi
 
 An op is one call a caller can make, such as `thread_create`. This page lists every op of FAP v1 with its parameters. The pages named under each op describe what it answers.
 
-The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/754607c/scripts/src/ops/index.ts) at commit `754607c`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
+The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/135b850/scripts/src/ops/index.ts) at commit `135b850`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
 
 ## How to read this page
 
@@ -28,7 +28,7 @@ The event streams aren't ops either. `events()`, `subscribe()`, `watch_all()` an
 
 Each op declares an access level and a retry class.
 
-The access level is `read`, `operate` or `full`. In the table below, the `read` ops change nothing, the `operate` ops change a thread, and the one `full` op, `install`, changes the machine. A host answers only the ops at or under its access ceiling, as [Host ceilings](#host-ceilings) describes.
+The access level is `read`, `operate` or `full`. In the table below, the `read` ops change nothing, the `operate` ops change a thread, and the two `full` ops change the machine: `install` installs the host, and `session_delete` destroys a conversation the host did not make. A host answers only the ops at or under its access ceiling, as [Host ceilings](#host-ceilings) describes.
 
 The retry class says whether a call can be resent. A `read` op changes nothing, so when its answer is lost on the way back from another machine, the pipe route sends it once more on a fresh pipe.
 
@@ -41,6 +41,7 @@ Six ops take an `idempotency_key`: `thread_create`, `thread_send`, `thread_retra
 | [`thread_create`](#thread_create) | operate | write | Create a thread. |
 | [`thread_send`](#thread_send) | operate | write | Send a message to a thread. |
 | [`thread_interrupt`](#thread_interrupt) | operate | write | Interrupt a thread's active turn. |
+| [`entity_cancel`](#entity_cancel) | operate | write | Stop one tool call or terminal of a running turn. |
 | [`thread_retract`](#thread_retract) | operate | write | Withdraw a queued message before its turn starts. |
 | [`thread_set_model`](#thread_set_model) | operate | write | Change a thread's model. |
 | [`thread_set_reasoning`](#thread_set_reasoning) | operate | write | Change a thread's reasoning level. |
@@ -48,9 +49,15 @@ Six ops take an `idempotency_key`: `thread_create`, `thread_send`, `thread_retra
 | [`thread_list`](#thread_list) | read | read | List threads in scope. |
 | [`thread_read`](#thread_read) | read | read | Read a thread. |
 | [`thread_rename`](#thread_rename) | operate | write | Change a thread's name or alias. |
+| [`thread_config_get`](#thread_config_get) | read | read | Read the config options a thread's agent offers, with their values. |
+| [`thread_config_set`](#thread_config_set) | operate | read | Set one of a thread's agent config options; it applies from the next turn. |
 | [`request_answer`](#request_answer) | operate | write | Answer a pending request. |
 | [`harnesses`](#harnesses) | read | read | List harnesses and available surfaces. |
 | [`models`](#models) | read | read | List a harness's models. |
+| [`sessions`](#sessions) | read | read | List a harness's own sessions on a machine, a page at a time. |
+| [`session_delete`](#session_delete) | full | write | Delete one of a harness's own sessions on a machine. |
+| [`account_login`](#account_login) | operate | write | Sign a harness in on a machine, or answer the command a person runs to. |
+| [`account_logout`](#account_logout) | operate | write | Sign a harness out on a machine. |
 | [`fleet`](#fleet) | read | read | Read a fleet snapshot. |
 | [`devices`](#devices) | read | read | List the devices available for threads. |
 | [`install`](#install) | full | write | Install the skill on a device. |
@@ -129,6 +136,9 @@ It answers `{ thread, prompt?, skipped? }`, where `thread` is the thread view an
 | `writes` | list of strings |  | PR refs, branches or files no other live thread may write. |
 | `checks` | list of objects |  | Commands the runner runs after every turn; receipts in turn.checks. |
 | `requests` | `preset`, `wait` or object |  | Who answers the harness's requests. Default: preset, at once. |
+| `config` | object |  | The agent's config options to start with, by option id; applied when the session opens. |
+| `session` | string |  | One of the agent's own sessions, continued as this thread; its history is replayed. |
+| `client` | object |  | The client creating the thread: what it can draw is declared to the agent. |
 
 ## thread_send
 
@@ -158,6 +168,19 @@ It answers `{ thread, interrupted, turn_id?, status?, reason? }`. See [Steering 
 | `thread` | string | yes | Id, name, alias, or &lt;device&gt;/&lt;whole id&gt;. |
 | `all_scope` | boolean |  | Reach every workspace's threads. |
 | `turn_id` | string |  | Stop only this turn, if it is running. |
+
+## entity_cancel
+
+Stop one tool call or terminal of a running turn.
+
+It answers `{ thread, entity, entity_id, cancelled: true }`. See [Tool calls](/protocol/tool-calls#cancelling-one-tool-call-or-terminal).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `thread` | string | yes | Id, name, alias, or &lt;device&gt;/&lt;whole id&gt;. |
+| `all_scope` | boolean |  | Reach every workspace's threads. |
+| `entity` | string | yes | What the entity is. One of `tool_call`, `terminal`. |
+| `entity_id` | string | yes | Its id, as the turn's events name it. |
 
 ## thread_retract
 
@@ -270,6 +293,30 @@ It answers `{ thread }`, the thread view. See [Thread setup](/protocol/thread-se
 | `name` | string |  | Unique among live threads. |
 | `alias` | string |  | A second name, unique among live threads. |
 
+## thread_config_get
+
+Read the config options a thread's agent offers, with their values.
+
+It answers `{ thread, options, pending }`. See [Thread setup](/protocol/thread-setup#configuration).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `thread` | string | yes | Id, name, alias, or &lt;device&gt;/&lt;whole id&gt;. |
+| `all_scope` | boolean |  | Reach every workspace's threads. |
+
+## thread_config_set
+
+Set one of a thread's agent config options; it applies from the next turn.
+
+It answers `{ thread, options, pending }`, the value applying from the next turn. See [Thread setup](/protocol/thread-setup#configuration).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `thread` | string | yes | Id, name, alias, or &lt;device&gt;/&lt;whole id&gt;. |
+| `all_scope` | boolean |  | Reach every workspace's threads. |
+| `config_id` | string | yes | An option's id, as thread_config_get lists it. |
+| `value` | string or boolean | yes | A select option's value id, or true or false for a boolean option. |
+
 ## harnesses
 
 List harnesses and available surfaces: the agents a machine can run.
@@ -291,6 +338,54 @@ It answers `{ harness, default?, models }`. A harness that can't list its models
 |---|---|---|---|
 | `harness` | string | yes | A harness id, as harnesses lists them. |
 | `refresh` | boolean |  | Ask the harness again, past the cache. |
+
+## sessions
+
+List a harness's own sessions on a machine, a page at a time.
+
+It answers `{ sessions, next_cursor? }`. See [Thread setup](/protocol/thread-setup#the-agents-own-sessions).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `harness` | string | yes | A harness id, as harnesses lists them. |
+| `cwd` | string |  | A folder there. Default: the workspace. |
+| `cursor` | string |  | The next_cursor of the page before. |
+| `surface` | string |  | A surface id. Default: the first usable. |
+
+## session_delete
+
+Delete one of a harness's own sessions on a machine.
+
+It answers `{ session_id, deleted: true }`. See [Thread setup](/protocol/thread-setup#the-agents-own-sessions).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `harness` | string | yes | A harness id, as harnesses lists them. |
+| `session_id` | string | yes | One of the agent's own sessions, as sessions lists it. |
+| `surface` | string |  | A surface id. Default: the first usable. |
+
+## account_login
+
+Sign a harness in on a machine, or answer the command a person runs to.
+
+It answers `{ method_type, method_id, signed_in }` for a method the agent runs, or `{ method_type, method_id, argv, env, flagged? }` for a terminal method. See [Thread setup](/protocol/thread-setup#signing-in).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `harness` | string | yes | A harness id, as harnesses lists them. |
+| `method_id` | string |  | A sign-in method of the agent, as harnesses() lists it. Default: its first. |
+| `surface` | string |  | A surface id. Default: the first usable. |
+
+## account_logout
+
+Sign a harness out on a machine.
+
+It answers `{ signed_out: true }`. See [Thread setup](/protocol/thread-setup#signing-in).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `harness` | string | yes | A harness id, as harnesses lists them. |
+| `surface` | string |  | A surface id. Default: the first usable. |
 
 ## fleet
 

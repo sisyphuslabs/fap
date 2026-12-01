@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from sisyphuslabs/omo-harness-skill@754607c scripts/src/ops",
+  "$comment": "Generated from sisyphuslabs/omo-harness-skill@135b850 scripts/src/ops",
   "version": 1,
   "ops": [
     {
@@ -267,6 +267,42 @@
               }
             ],
             "description": "Who answers the harness's requests. Default: preset, at once."
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ],
+              "description": "A select option's value id, or true or false for a boolean option."
+            },
+            "description": "The agent's config options to start with, by option id; applied when the session opens."
+          },
+          "session": {
+            "type": "string",
+            "description": "One of the agent's own sessions, continued as this thread; its history is replayed."
+          },
+          "client": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "capabilities": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "As ACP marks them, _meta kept."
+              }
+            },
+            "description": "The client creating the thread: what it can draw is declared to the agent."
           }
         },
         "required": [],
@@ -684,6 +720,190 @@
       }
     },
     {
+      "name": "thread_config_get",
+      "access": "read",
+      "retry": "read",
+      "internal": false,
+      "carries": "neither",
+      "description": "Read the config options a thread's agent offers, with their values.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread": {
+            "type": "string",
+            "description": "Id, name, alias, or <device>/<whole id>."
+          },
+          "all_scope": {
+            "type": "boolean",
+            "description": "Reach every workspace's threads."
+          }
+        },
+        "required": [
+          "thread"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "thread_config_set",
+      "access": "operate",
+      "retry": "read",
+      "internal": false,
+      "carries": "neither",
+      "description": "Set one of a thread's agent config options; it applies from the next turn.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread": {
+            "type": "string",
+            "description": "Id, name, alias, or <device>/<whole id>."
+          },
+          "all_scope": {
+            "type": "boolean",
+            "description": "Reach every workspace's threads."
+          },
+          "config_id": {
+            "type": "string",
+            "description": "An option's id, as thread_config_get lists it."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "A select option's value id, or true or false for a boolean option."
+          }
+        },
+        "required": [
+          "thread",
+          "config_id",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sessions",
+      "access": "read",
+      "retry": "read",
+      "internal": false,
+      "carries": "neither",
+      "description": "List a harness's own sessions on a machine, a page at a time.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "harness": {
+            "type": "string",
+            "description": "A harness id, as harnesses lists them."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "A folder there. Default: the workspace."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The next_cursor of the page before."
+          },
+          "surface": {
+            "type": "string",
+            "description": "A surface id. Default: the first usable."
+          }
+        },
+        "required": [
+          "harness"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "session_delete",
+      "access": "full",
+      "retry": "write",
+      "internal": false,
+      "carries": "neither",
+      "description": "Delete one of a harness's own sessions on a machine.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "harness": {
+            "type": "string",
+            "description": "A harness id, as harnesses lists them."
+          },
+          "session_id": {
+            "type": "string",
+            "description": "One of the agent's own sessions, as sessions lists it."
+          },
+          "surface": {
+            "type": "string",
+            "description": "A surface id. Default: the first usable."
+          }
+        },
+        "required": [
+          "harness",
+          "session_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "account_login",
+      "access": "operate",
+      "retry": "write",
+      "internal": false,
+      "carries": "neither",
+      "description": "Sign a harness in on a machine, or answer the command a person runs to.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "harness": {
+            "type": "string",
+            "description": "A harness id, as harnesses lists them."
+          },
+          "method_id": {
+            "type": "string",
+            "description": "A sign-in method of the agent, as harnesses() lists it. Default: its first."
+          },
+          "surface": {
+            "type": "string",
+            "description": "A surface id. Default: the first usable."
+          }
+        },
+        "required": [
+          "harness"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "account_logout",
+      "access": "operate",
+      "retry": "write",
+      "internal": false,
+      "carries": "neither",
+      "description": "Sign a harness out on a machine.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "harness": {
+            "type": "string",
+            "description": "A harness id, as harnesses lists them."
+          },
+          "surface": {
+            "type": "string",
+            "description": "A surface id. Default: the first usable."
+          }
+        },
+        "required": [
+          "harness"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "harnesses",
       "access": "read",
       "retry": "read",
@@ -809,6 +1029,45 @@
             "description": "A base64 git bundle of shipped, for a machine whose git cannot reach GitHub."
           }
         }
+      }
+    },
+    {
+      "name": "entity_cancel",
+      "access": "operate",
+      "retry": "write",
+      "internal": false,
+      "carries": "neither",
+      "description": "Stop one tool call or terminal of a running turn.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread": {
+            "type": "string",
+            "description": "Id, name, alias, or <device>/<whole id>."
+          },
+          "all_scope": {
+            "type": "boolean",
+            "description": "Reach every workspace's threads."
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "tool_call",
+              "terminal"
+            ],
+            "description": "What the entity is."
+          },
+          "entity_id": {
+            "type": "string",
+            "description": "Its id, as the turn's events name it."
+          }
+        },
+        "required": [
+          "thread",
+          "entity",
+          "entity_id"
+        ],
+        "additionalProperties": false
       }
     }
   ]

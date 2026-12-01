@@ -128,7 +128,7 @@ await fap.entity_cancel({ thread: "fix-date", entity: "tool_call", entity_id: "c
 | `entity` | `tool_call` or `terminal` | yes | What to stop. |
 | `entity_id` | string | yes | Its `tool_call_id` or `terminal_id`. |
 
-It is refused with `unsupported` unless that entity's `capabilities` carry `cancel`, which an ACP v2 agent sets per call. A thread with no live runner refuses it too. The access level is `operate`.
+It answers `{ thread, entity, entity_id, cancelled: true }`. It is refused with `unsupported` unless that entity's `capabilities` carry `cancel`, which an ACP v2 agent sets per call, and with `not_found`, reason `no_running_turn`, when the thread has no running turn. The access level is `operate`.
 
 ### failures on a turn (thread_read answer)
 

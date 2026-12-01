@@ -409,7 +409,7 @@ await fap.thread_config_set({ thread: "fix-date", config_id: "mode", value: "pla
 | `config_id` | string | yes, on set | An option id from the snapshot. |
 | `value` | string or boolean | yes, on set | A value the option takes. |
 
-Both answer the snapshot: `{ options: [{ id, name, category?, type, current_value, options? }] }`. A value is checked against the snapshot, stored, and applied from the next turn, as a model change is. If the agent then refuses it, the turn says so in a `notice` and a `config` event carries the real state. `thread_config_get` is a `read` call and `thread_config_set` an `operate` one.
+Both answer `{ thread, options, pending }`: `options` is the snapshot, `[{ id, name, category?, type, current_value, options? }]`, with a value set and not yet applied shown as its `current_value`, and `pending` holds the values set, by option id. A thread whose agent has reported no options yet is refused with `unsupported`, reason `config_unknown`: send a turn first. A value is checked against the snapshot, stored, and applied from the next turn, as a model change is. If the agent then refuses it, the turn says so in a `notice` and a `config` event carries the real state. `thread_config_get` is a `read` call and `thread_config_set` an `operate` one.
 
 ## The agent's own sessions
 
@@ -423,10 +423,10 @@ await fap.session_delete({ harness: "my-acp-agent", session_id: page.sessions[0]
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `harness` | string | yes | The harness to ask. |
-| `cwd` | string | no | Only sessions of this folder. |
+| `cwd` | string | no | Only sessions of this folder. Defaults to the workspace, never every folder the agent knows. |
 | `cursor` | string | no | The `next_cursor` of the previous page. |
 
-`sessions` answers `{ sessions: [{ session_id, cwd, title?, updated_at? }], next_cursor? }`. `session_delete` takes `harness` and `session_id` and needs `sessions.delete`. `sessions` is a `read` call and `session_delete` an `operate` one.
+`sessions` answers `{ sessions: [{ session_id, cwd, title?, updated_at? }], next_cursor? }`. `session_delete` takes `harness` and `session_id`, needs `sessions.delete`, and answers `{ session_id, deleted: true }`. `sessions` is a `read` call. `session_delete` is a `full` call, since it destroys a conversation the host did not make.
 
 ## Signing in
 
@@ -441,7 +441,7 @@ const login = await fap.account_login({ harness: "my-acp-agent", method_id: "bro
 | `harness` | string | yes | The harness. |
 | `method_id` | string | no | A method id from the surface's `acp.auth_methods`. Defaults to the first. |
 
-For a method the agent runs itself, the host starts a short-lived agent and asks it to sign in, and answers when it has. For a terminal method, the host runs nothing: it answers the exact `argv` and `env` a person runs on that machine, and flags any variable that changes how programs are found or loaded. `account_logout` takes `harness` and needs `account.logout`. Both are `operate` calls.
+For a method the agent runs itself, the host starts a short-lived agent, asks it to sign in, waits up to ten minutes, and answers `{ method_type: "agent", method_id, signed_in: true }`. For a terminal method, the host runs nothing: it answers `{ method_type: "terminal", method_id, argv, env, flagged? }`, the exact command a person runs on that machine, where `flagged` names each variable that changes how programs are found or loaded. A `method_id` the agent doesn't list is refused with `invalid_arguments`, and `details.methods` lists the ones it does. `account_logout` takes `harness`, needs `account.logout`, and answers `{ signed_out: true }`. Both are `operate` calls.
 
 A turn whose agent needs a sign-in ends `error` with `error_kind: "auth_required"` and a `next_action` naming `account_login`.
 
