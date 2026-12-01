@@ -270,11 +270,11 @@ for await (const ev of fap.events({ thread: "fix-date", from_turn: "t0002", unti
 }
 ```
 
-The command line takes `--vocabulary 2` on `cli.ts watch <thread>`, and a link subscription takes `vocabulary` in its `subscribe` params. `events()` refuses a value other than `1` or `2` with `invalid_arguments`, `vocabulary must be one of 1, 2.`
+The command line takes `--vocabulary 2` on `cli.ts watch <thread>` and `cli.ts events <thread>`, and a link subscription takes `vocabulary` in its `subscribe` params. `events()` and both commands refuse a value other than `1` or `2` with `invalid_arguments`, `vocabulary must be one of 1, 2.`
 
 A subscriber that doesn't ask gets today's stream, byte for byte. The host writes both families to the log, so an older caller sees no change.
 
-A host says which vocabularies it serves in its link `hello` reply, as `vocabularies: [1, 2]`. A host that leaves the field out serves vocabulary 1 alone, and a caller asks it for nothing else.
+A host says which vocabularies it serves in its link `hello` reply, as `vocabularies: [1, 2]`. A host that leaves the field out serves vocabulary 1 alone. A caller that asks a host for a vocabulary its `hello` doesn't list is refused before it subscribes, with `unsupported` and `details.reason: "vocabulary_unsupported"`.
 
 ### Entities, upserts and chunks
 
@@ -330,7 +330,7 @@ The reference host writes no `_`-prefixed values and no kinds beyond this table.
 
 ### Every thread gets vocabulary 2
 
-The host writes the new family for every harness, not only ACP agents. Answer text becomes `message_chunk`, thinking becomes a `message_chunk` with `role: "thought"`, a tool start and end become `tool_call` upserts, and usage and notices become `usage` and `notice`. An agent on the FAP wire therefore has a vocabulary 2 stream with no change of its own. Kinds an agent never reports, such as `plan` or `terminal`, simply don't appear.
+The host writes the new family for every harness, not only ACP agents. Answer text becomes `message_chunk`: one chunk per run of text, written when a tool starts or the turn ends, under a new `message_id` each time, so text doesn't stream there as an ACP agent's own chunks do. Thinking becomes a `message_chunk` with `role: "thought"`, chunk by chunk, a tool start and end become `tool_call` upserts, and usage and notices become `usage` and `notice`. An agent on the FAP wire therefore has a vocabulary 2 stream with no change of its own. Kinds an agent never reports, such as `plan` or `terminal`, simply don't appear.
 
 ### The cursor
 
