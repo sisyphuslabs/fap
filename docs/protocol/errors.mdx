@@ -342,6 +342,8 @@ A turn that ends `error` may carry `error_kind`, a word a program can act on ins
 |---|---|---|
 | `auth_required` | The agent needs a sign-in before it can work. `next_action` names `account_login`. | Call `account_login` for that harness, then send again. |
 | `acp_version_changed` | An ACP agent answered another ACP version than the thread's surface. | Create a new thread on the surface the agent now speaks. |
+| `reasoning_unsupported` | The thread asks a reasoning level, and the ACP agent's options have no `thought_level`. | Set the thread's reasoning to `default`, or use an agent that takes levels. |
+| `unsupported` | The ACP agent no longer advertises a content block type the turn carries. | Send the turn again without that block, or check `harnesses({ refresh: true })`. |
 
 ## Versioning and compatibility
 

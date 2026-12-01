@@ -79,7 +79,7 @@ This is the row of an agent attached with a spec file, which has one surface, `d
 | `harnesses[].surfaces` | list of objects | no | Ways of running it, in the order a create tries them: `{ id, label, available, reason?, next_action?, capabilities, binary?, version? }`. Absent from a machine on an older host version. |
 | `harnesses[].account` | object | no | With `account: true`, `{ signed_in, kind?, detail? }`. Absent when it can't tell. |
 | `harnesses[].surfaces[].acp` | object | no | For an agent on the [ACP wire](/protocol/acp-wire#the-probe): `{ version, surface_version, agent?: { name, version }, granted, auth_methods: [{ id, name, type? }], initialize }`, read from the agent's `initialize` answer, which `initialize` keeps whole. |
-| `harnesses[].surfaces[].capabilities` | object | yes | Beside the keys above, an ACP surface carries what the agent advertised: `content` (the block types it takes), `mcp` (the server transports), `sessions` (`list`, `delete`), `close`, `add_dirs`, `system_prompt`, `account` (`logout`, `status`) and `rename`. A call that needs one the surface lacks answers `unsupported`. |
+| `harnesses[].surfaces[].capabilities` | object | yes | Beside the keys above, an ACP surface carries `content`, the block types it takes beyond text and resource links. What else the agent advertised is in `acp.granted`, by flat name: `sessions.list`, `sessions.delete`, `account.logout`, `mcp.http` and so on. A call that needs one the surface lacks answers `unsupported`. |
 | `rejected` | list of objects | yes | Driver files that failed to load, each `{ path, reason }`. |
 | `reach_error` | string | no | Why another machine's list couldn't be read. |
 | `relay_error` | string | no | Why the relay's list couldn't be read. You'll see it on a machine that isn't signed in to omo, and it only affects the `omo` harness. |
@@ -219,10 +219,10 @@ The schema has no required field, but a create without `harness` answers `invali
 | `checks` | list of objects | no | Commands the runner runs after every turn: `{ id, command, cwd?, inputs?, artifacts?, timeout_ms? }`. |
 | `content` | list of blocks | no | The first message as [content blocks](/protocol/content), instead of `prompt`. |
 | `requests` | `preset`, `wait` or `{ answer_ms }` | no | How long the agent's [requests](/protocol/requests) wait for a caller before the preset answers. Defaults to `preset`, which answers at once. |
-| `mcp_servers` | list of objects | no | MCP servers the agent gets: `{ name, command, args?, env? }` for stdio, `{ type: "http" \| "sse", name, url, headers? }` otherwise. A transport the agent didn't advertise is refused with `unsupported`. Their `env` and `headers` are masked in every event and answer. |
-| `system_prompt` | string | no | Text added to the agent's system prompt, where the agent advertises `system_prompt`. |
+| `mcp_servers` | list of objects | no | Planned, not built yet: MCP servers the agent gets, `{ name, command, args?, env? }` for stdio, `{ type: "http" \| "sse", name, url, headers? }` otherwise. See [The ACP wire](/protocol/acp-wire#mcp-servers-additional-directories-and-a-system-prompt). A create that names it today is refused with `invalid_arguments`. |
+| `system_prompt` | string | no | Planned, not built yet: text added to the agent's system prompt, where the agent advertises `system_prompt`. Refused with `invalid_arguments` today. |
 | `config` | object | no | Config option values by id, set before the first turn. See [Configuration](#configuration). |
-| `client` | object | no | The calling client: `{ name, version?, capabilities?, _meta? }`. Its display capabilities and metadata are declared to an ACP agent at the same paths. |
+| `client` | object | no | The calling client: `{ name?, version?, capabilities? }`. Its display capabilities, `_meta` kept inside them, are declared to an ACP agent at the same paths. |
 | `session` | string | no | One of the agent's own sessions, as `sessions` lists them, to adopt as this thread. Its history is replayed into the thread's log, ending with `replay_complete`. |
 
 Five of these fields serve callers that are omo sessions. `skills`, `handover`, `memory`, `parent` and `origin` hand the new agent the caller's skills, memory folders and identity. A plain script can leave all five out.
@@ -426,7 +426,7 @@ await fap.session_delete({ harness: "my-acp-agent", session_id: page.sessions[0]
 | `cwd` | string | no | Only sessions of this folder. Defaults to the workspace, never every folder the agent knows. |
 | `cursor` | string | no | The `next_cursor` of the previous page. |
 
-`sessions` answers `{ sessions: [{ session_id, cwd, title?, updated_at? }], next_cursor? }`. `session_delete` takes `harness` and `session_id`, needs `sessions.delete`, and answers `{ session_id, deleted: true }`. `sessions` is a `read` call. `session_delete` is a `full` call, since it destroys a conversation the host did not make.
+`sessions` answers `{ harness, surface, sessions: [{ session_id, cwd, title?, updated_at? }], next_cursor? }`. On ACP v2 listing needs no capability. `session_delete` takes `harness` and `session_id`, needs `sessions.delete`, and answers `{ harness, surface, session_id, deleted: true }`. `sessions` is a `read` call. `session_delete` is a `full` call, since it destroys a conversation the host did not make.
 
 ## Signing in
 
@@ -441,7 +441,7 @@ const login = await fap.account_login({ harness: "my-acp-agent", method_id: "bro
 | `harness` | string | yes | The harness. |
 | `method_id` | string | no | A method id from the surface's `acp.auth_methods`. Defaults to the first. |
 
-For a method the agent runs itself, the host starts a short-lived agent, asks it to sign in, waits up to ten minutes, and answers `{ method_type: "agent", method_id, signed_in: true }`. For a terminal method, the host runs nothing: it answers `{ method_type: "terminal", method_id, argv, env, flagged? }`, the exact command a person runs on that machine, where `flagged` names each variable that changes how programs are found or loaded. A `method_id` the agent doesn't list is refused with `invalid_arguments`, and `details.methods` lists the ones it does. `account_logout` takes `harness`, needs `account.logout`, and answers `{ signed_out: true }`. Both are `operate` calls.
+For a method the agent runs itself, the host starts a short-lived agent, asks it to sign in, waits up to ten minutes, and answers `{ harness, surface, method_type: "agent", method_id, signed_in: true }`. For a terminal method, the host runs nothing: it answers `{ method_type: "terminal", method_id, argv, env, flagged? }`, the exact command a person runs on that machine, where `flagged` names each variable that changes how programs are found or loaded. A `method_id` the agent doesn't list is refused with `invalid_arguments`, and `details.methods` lists the ones it does. `account_logout` takes `harness` and answers `{ harness, surface, signed_out: true }`. On ACP v1 it needs `account.logout`; on v2 it needs only a listed sign-in method. Both are `operate` calls.
 
 A turn whose agent needs a sign-in ends `error` with `error_kind: "auth_required"` and a `next_action` naming `account_login`.
 
