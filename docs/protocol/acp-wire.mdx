@@ -194,6 +194,7 @@ The agent calls methods on its client too. The host serves them on the agent's o
 | `fs/write_text_file` | Writes the file inside the root set. Declared only when the preset allows file changes |
 | `terminal/create`, `terminal/output`, `terminal/wait_for_exit`, `terminal/kill`, `terminal/release` | Runs the command as a process of the runner and reports it as a `terminal` entity. Declared only under `full-access` |
 | `elicitation/create`, `elicitation/complete` | Raises a request of kind `elicitation`, and resolves it on `complete` |
+| Unstable `auth/status_update` | A sign-out the agent announces during a turn becomes a `notice` naming `account_login` |
 | A method whose name starts with `_` | Answers `-32601`, method not found. A notification of that kind is ignored |
 
 ### Files
@@ -246,6 +247,8 @@ An agent with session modes and no mode option gets `session/set_mode`. A model 
 ## Sign-in
 
 An agent that answers `-32000`, authentication required, ends the turn `error` with `error_kind: "auth_required"` and a `next_action` naming `account_login`.
+
+An agent that advertises the unstable `auth.status` has its sign-in read without a turn: `harnesses({ account: true })` asks it `auth/status`, and its surface lists `capabilities.account: true`. Only the state is answered, never the agent's account list. `authenticated` and `not_required` are signed in (`not_required` with `kind: "not_required"`), and any state ACP doesn't name is `signed_in: false` with a `detail`.
 
 ## Steering
 
