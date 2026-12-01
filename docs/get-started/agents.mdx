@@ -33,12 +33,13 @@ The drivers are in [scripts/src/drivers/](https://github.com/sisyphuslabs/omo-ha
 | What you have | How it attaches | Source |
 |---|---|---|
 | An agent that speaks FAP | A spec file with `wire: "fap"`. The agent reads and writes FAP frames, one JSON object per line, on its own stdin and stdout | [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts) |
+| An agent that speaks ACP | A spec file with `wire: "acp"`. The host is its ACP client | [wire/acp/](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/src/wire/acp) |
 | An agent with only a terminal UI | A spec file with `wire: "terminal"`. The bundled bridge runs it in a terminal and speaks FAP for it, text only | [hc-terminal.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/bridges/hc-terminal.ts) |
 | A vendor CLI or SDK that needs custom handling | A `<id>.ts` driver file | [attach-a-harness.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/attach-a-harness.md) |
 
 Put the file in `~/.config/omo-harness/drivers/`, or in a folder named by `OMO_HARNESS_DRIVERS`. A file that fails to load shows up under `rejected` in `harnesses()`, with a reason that names the field at fault.
 
-[Spec files](/examples/spec-files) walks through both kinds of spec, and [A minimal agent](/examples/minimal-agent) writes an agent that speaks FAP.
+[Spec files](/examples/spec-files) walks through every kind of spec, [An ACP agent](/examples/acp-agent) attaches one that speaks ACP, and [A minimal agent](/examples/minimal-agent) writes an agent that speaks FAP.
 
 ## What a machine can run
 

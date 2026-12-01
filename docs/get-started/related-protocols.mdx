@@ -33,9 +33,15 @@ Each row names what covers it, and the conformance clause that proves it once it
 
 A row not covered yet names the planned piece of work that will add it. The table calls such a piece a slice and names it `A3`, `A4` or `A8`, and `U1` to `U4` for the unstable rows deferred with a reason. Running `bun coverage/acp.ts --check` in `scripts/` fails on any row without a valid verdict, and on a `capability` verdict the wire's own capability map doesn't hold.
 
-At commit `719e952` the table's first line counts 198 stable rows. A call covers 12 of them, an event 7 and host behaviour 6. The other 173 are planned, and none is left blank.
+The table's first line reads:
 
-<Note>Planned. Most of ACP isn't covered yet. Each uncovered row in the coverage table names the slice that plans it, and the [roadmap](/protocol/roadmap) lists the slices.</Note>
+```
+ACP coverage: stable 198 rows, call 33, event 43, host 20, capability 54, face 48, planned 0, blank 0
+```
+
+Every stable row has a verdict and a conformance clause that proves it, and `--strict` refuses a stable row that is planned or has no clause. Of the 93 unstable rows, 69 are covered and 24 are deferred in four named groups.
+
+Coverage runs both ways. The [ACP wire](/protocol/acp-wire) attaches any ACP agent to a FAP host, and the [ACP face](/protocol/acp-face) serves any FAP thread to an ACP editor.
 
 ## MCP
 

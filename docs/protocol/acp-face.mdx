@@ -1,0 +1,99 @@
+---
+title: "The ACP face"
+description: "Serving FAP threads to an editor as an ACP agent"
+---
+
+A host also speaks ACP the other way round. `cli.ts acp` is an ACP agent on its stdin and stdout, and behind it is a FAP thread of any harness, on this machine or another. An editor that can run an ACP agent, such as Zed, can therefore drive Claude Code, Codex, an agent on the [ACP wire](/protocol/acp-wire) or one that speaks FAP, all with the same command.
+
+A face is one way callers reach the host, beside the SDK, the command line and the MCP server. Like them, the ACP face is built on the SDK alone, so it can do nothing a caller couldn't do with FAP calls. The code is in [scripts/src/faces/acp/](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/src/faces/acp).
+
+## Running it
+
+```
+bun cli.ts acp --harness <id> [--surface <id>] [--device <name>] [--preset <preset>] [--keep-running]
+```
+
+| Flag | Meaning |
+|---|---|
+| `--harness` | The harness every session of this face runs. Required |
+| `--surface` | A surface of that harness. Defaults to its first usable one |
+| `--device` | Run the threads on another machine, reached over the link |
+| `--preset` | The permission preset of new threads. Defaults to the harness's default |
+| `--keep-running` | Let running turns finish when the editor disconnects |
+
+An ACP session is a FAP thread, and the session id is the thread id.
+
+## Configuring an editor
+
+Zed runs an ACP agent from a command in its settings:
+
+```json
+{
+  "agent_servers": {
+    "Codex through FAP": {
+      "command": "bun",
+      "args": ["/home/me/.agents/skills/omo-harness/scripts/cli.ts", "acp", "--harness", "codex"]
+    }
+  }
+}
+```
+
+Any other ACP client takes the same command and arguments.
+
+## What each method does
+
+| The editor sends | The face calls | Note |
+|---|---|---|
+| `initialize` | `harnesses()` | Serves ACP v1 and v2, and picks the highest at or below the version asked for, or answers `-32022` with the versions it supports. The capabilities come from the harness's row. For a harness on the ACP wire, the agent's own capability objects and their `_meta` are given back at the same paths |
+| `session/new` | `thread_create`, with `requests: "wait"` and the editor's `client` block | Answers the thread's config, and on v1 its presets as modes |
+| `session/load`, `session/resume` | `thread_read`, then `events({ vocabulary: 2, replay })` | A load replays the thread's log as updates. On v2 a replay ends with `replay_complete` |
+| `session/list` | `thread_list` | The harness's threads, by `cwd`, in pages |
+| `session/prompt` | `thread_send({ content })`, then `events` from the receipt's `seq` | On v1 the reply waits for the turn's end and carries its stop reason. On v2 it names the user message, and a `state_update` follows |
+| `session/cancel` | `thread_interrupt` | |
+| `session/close` | `thread_interrupt`, then the face lets the thread go | The thread stays idle and can be resumed, which is what an ACP close means. It is not archived |
+| `session/delete` | `thread_close`, and `session_delete` where the harness offers it | |
+| `session/set_mode`, `session/set_config_option` | `thread_config_set` | |
+| `authenticate`, `auth/login`, `logout`, `auth/logout` | `account_login`, `account_logout` | |
+| `tool_call/cancel`, `terminal/cancel` | `entity_cancel` | |
+
+In the other direction, every event of [vocabulary 2](/protocol/events#vocabulary-2) becomes its `session/update`. A [request](/protocol/requests) becomes `session/request_permission` or `elicitation/create` to the editor, and the editor's reply becomes `request_answer`. Because a session is created with `requests: "wait"`, the person in the editor answers every request, and no preset answers in their place.
+
+## Files and terminals
+
+The face never asks the editor for a file or a terminal. The agent runs on the host's machine, which may not be the editor's, so the host serves files and terminals there, inside the thread's folders, as [The ACP wire](/protocol/acp-wire#what-the-host-answers) describes. The editor sees them as `tool_call` and `terminal` updates.
+
+## Disconnecting
+
+When the editor disconnects, the face interrupts the turns it started and exits. The threads stay idle, and the editor or any other caller can resume them. With `--keep-running` the turns finish instead.
+
+## The round trip
+
+The face and the ACP wire are each other's mirror, and a test holds them to that. The round-trip kit wires an ACP client stand-in, the face, the host and an ACP agent stand-in in a row:
+
+```
+ACP client stand-in <-> cli.ts acp (the face) -> SDK -> host -> runner -> wire acp <-> ACP agent stand-in
+```
+
+The agent stand-in plays a transcript, and the kit checks that the client receives what the agent sent and the agent receives what the client sent, after replacing session ids, JSON-RPC ids and timestamps. The transcripts are one synthetic file per ACP version, with every update variant, content block and capability path and a `_meta` at each level, plus recordings of real agents. Files and terminals end at the host by design, so they are outside the comparison.
+
+| Clause | Checks |
+|---|---|
+| R01-CAPS | Every capability path of both sides, with its `_meta`, is equal at both ends, in both directions |
+| R02-UPDATES | Every update variant, an unknown one included, reaches the client equal |
+| R03-CONTENT | Every content block, an unknown one included, reaches the agent equal |
+| R04-REQUESTS | A permission request and each elicitation, with the reply, both ways |
+| R05-CONTROL | Cancel, config, mode, close and delete arrive as the calls above |
+| R06-REPLAY | A load and a v2 resume with replay give the client the history the agent sent |
+| R07-SDK-CLIENT | The official ACP TypeScript SDK's client completes a session against the face on both versions |
+| R08-EDITOR | Zed drives one thread through the face |
+
+## Errors
+
+The face answers ACP's own errors. A FAP refusal becomes a JSON-RPC error whose `data` carries the FAP `code`, `message`, `next_action` and `details`, so an editor that shows `data` shows what to do.
+
+| Situation | ACP answer |
+|---|---|
+| A version the face doesn't serve | `-32022`, with `requested` and `supported` |
+| A sign-in is needed | `-32000`, authentication required |
+| A session id that names no thread | `-32002`, resource not found |
+| Any other FAP refusal | `-32603`, with the refusal in `data` |

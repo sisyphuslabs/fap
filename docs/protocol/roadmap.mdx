@@ -19,14 +19,15 @@ FAP ("for agent protocol") is the one interface that omo-harness, the reference 
 | ACP coverage table, checked so no row is left without a verdict | built |
 | Event vocabulary 2, modeled on ACP v2 (entities, upserts, chunks, requests, replay) | built |
 | Generic ACP wire, ACP v1 and v2 | built, slice A3 |
-| Calls for the empty ACP rows | planned, slice A4 |
-| ACP agent face with round-trip proof | planned, slice A8 |
+| Calls for the empty ACP rows | built, slice A4 |
+| ACP agent face with round-trip proof | built, slice A8 |
+| Hooks, a dependency graph and fleet-scope events in the vocabulary | planned |
 | Relay and WebSocket routes | planned |
 | Per-op access levels and the preset ceiling, enforced on every face | built |
 | Structured output through a `submit_output` tool | planned |
 | Message queue editing (`thread_queue`) | planned |
 
-Two words in this table need a gloss. A slice is one planned piece of work, and `A3`, `A4` and `A8` are the names the [ACP coverage table](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/coverage-acp.md) gives the slices. A face is one way callers reach the host. Today's faces are the SDK, the command line and the MCP server, and an ACP agent face would be one more, speaking ACP to its callers.
+Two words in this table need a gloss. A slice is one piece of work, and `A3`, `A4` and `A8` are the names the [ACP coverage table](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/coverage-acp.md) gives the slices. A face is one way callers reach the host: the SDK, the command line, the MCP server, and the [ACP face](/protocol/acp-face), which speaks ACP to an editor.
 
 ## What's built: the three layers
 
@@ -363,7 +364,7 @@ A complete agent fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs
 
 <Note>Planned. Hooks, the dependency graph between threads and fleet-scope events, the parts of the event vocabulary spec that no ACP row needs.</Note>
 
-<Note>Planned. Calls for the empty ACP rows (slice A4) and an ACP agent face with round-trip proof (slice A8).</Note>
+<Note>Planned. Twenty-four unstable ACP rows are deferred in four groups, each with its reason in the coverage table: MCP over ACP (`U1`), `providers/*` (`U2`), `session/archive` (`U3`) and `proxy/*` (`U4`).</Note>
 
 <Note>Planned. Relay and WebSocket routes. Today no `PipeProvider` (a pipe source handed to `connect({ pipes })`) rides the account relay, and nothing listens on a socket.</Note>
 

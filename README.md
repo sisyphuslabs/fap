@@ -98,7 +98,7 @@ flowchart LR
     T["threads, turns, event log (seq)"]
   end
   subgraph South["Agents"]
-    W1["wire: fap"] --- W2["wire: terminal"] --- W3["wire: acp (planned)"] --- W4["TypeScript driver"]
+    W1["wire: fap"] --- W2["wire: terminal"] --- W3["wire: acp"] --- W4["TypeScript driver"]
   end
   North -->|thread_* calls| Core
   Core -->|hello / prompt / steer / abort| South
@@ -119,8 +119,10 @@ FAP v1 is a draft, and it's what the reference implementation runs today. Pages 
 | Agent wire `fap: 1` | Built |
 | Terminal UI agents (text only) | Built |
 | Link to another machine: local, per-call and pipe routes | Built |
-| ACP coverage table | Built |
-| Generic ACP wire | Planned |
+| ACP coverage table, no stable row planned | Built |
+| Generic ACP wire, v1 and v2 | Built |
+| Event vocabulary 2 and requests | Built |
+| ACP agent face for editors | Built |
 | Link: relay route | Planned |
 
 See the [roadmap](docs/protocol/roadmap.mdx) for details.

@@ -40,6 +40,7 @@
                   "protocol/content",
                   "protocol/requests",
                   "protocol/acp-wire",
+                  "protocol/acp-face",
                   "protocol/steering",
                   "protocol/receipts",
                   "protocol/link",

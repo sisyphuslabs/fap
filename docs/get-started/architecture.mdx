@@ -26,7 +26,7 @@ flowchart TB
   end
   subgraph S["South: agents"]
     direction LR
-    fap["wire fap"] --- term["wire terminal"] --- acp["wire acp (planned)"] --- drv["TypeScript driver"]
+    fap["wire fap"] --- term["wire terminal"] --- acp["wire acp"] --- drv["TypeScript driver"]
   end
   N --> C --> S
   C <-. "link" .-> X["FAP host elsewhere"]
@@ -50,7 +50,7 @@ Callers reach the host through the SDK, the command line or an MCP server, and a
 
 That holds because each call is declared once, as an op under [`scripts/src/ops/`](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/ops), with its name, description, input schema, access level and retry class. The SDK, the command line (`cli.ts call <op>`) and the MCP server (`cli.ts mcp`) are all built from those definitions, as [sdk.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/sdk.md) describes. [Schema](/protocol/schema) lists the ops.
 
-## South: three ways to attach an agent
+## South: four ways to attach an agent
 
 An agent is attached with a spec file or a driver file in `~/.config/omo-harness/drivers/` (or in a folder named by `OMO_HARNESS_DRIVERS`). Once attached, it shows up in `harnesses()` on that machine.
 
@@ -58,9 +58,8 @@ An agent is attached with a spec file or a driver file in `~/.config/omo-harness
 |---|---|---|
 | Spec file with `wire: "fap"` | The agent speaks FAP's JSON-lines wire on its stdin and stdout | Built |
 | Spec file with `wire: "terminal"` | The agent only has a terminal UI. The bundled bridge runs it in a terminal and speaks FAP for it | Built, text only |
+| Spec file with `wire: "acp"` | The agent already speaks ACP. The host is its ACP client and answers its permission requests, files and terminals ([The ACP wire](/protocol/acp-wire)) | Built |
 | TypeScript driver | You need full control of a vendor CLI or SDK | Built |
-
-<Note>Planned. An `acp` wire for agents that already speak ACP.</Note>
 
 [Agents](/get-started/agents) lists the agents the reference host already drives.
 
