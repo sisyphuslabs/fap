@@ -87,14 +87,13 @@ const created = await fap.thread_create({
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `request_id` | string | yes | The request it resolves. |
-| `outcome` | string | yes | `answered`, `declined`, `cancelled`, `timed_out` or `auto`. |
+| `outcome` | string | yes | `answered`, `cancelled`, `timed_out` or `auto`. `declined` is reserved and not written today. |
 | `answer` | any JSON | no | The answer that resolved it. |
 | `by` | object | no | Who answered: `actor` is `user`, `agent` or `preset`. |
 
 | Outcome | When |
 |---|---|
 | `answered` | A caller's answer resolved it. |
-| `declined` | A caller declined an elicitation. |
 | `cancelled` | The turn was interrupted, or the agent withdrew the request. |
 | `timed_out` | An `answer_ms` window closed. `answer` is the preset's fallback, which the agent received, and `by.actor` is `preset`. |
 | `auto` | The preset answered at once, under `requests: "preset"`. `by.actor` is `preset`. |
@@ -110,7 +109,7 @@ await fap.request_answer({ thread: "tidy-readme", request_id: "r1", option_id: "
 | `thread` | string | yes | The thread, as every call names it. |
 | `request_id` | string | yes | The pending request. |
 | `option_id` | string | no | For a permission: the option chosen. |
-| `answer` | any JSON | no | For a request without options: the answer. For an elicitation, `{ action, content? }`: `action` is `accept`, `decline` or `cancel`, and a form's `content` must fit the request's `schema`. |
+| `answer` | any JSON | no | For a request without options: the answer. For an elicitation, `{ action, content? }`: `action` is `accept`, `decline` or `cancel`. The host passes `content` to the agent as given and does not check it against the request's `schema`. A caller's answer, a decline included, resolves the request `answered`. |
 | `comment` | string | no | Text the agent reads with the answer. A rejection with a comment is how a person says no and why. |
 | `all_scope` | boolean | no | Reach a thread of another workspace. |
 
@@ -149,7 +148,7 @@ An elicitation is a question only a person can answer, so its fallback declines 
 | `approval_unavailable` | No runner holds the request's turn, so nothing can deliver the answer, or the runner didn't take the answer within 20 seconds. | Read the thread. |
 | `not_found` | The thread never raised a request with that id. `details.request_id` names it. | Check `thread_read`'s `requests`. |
 | `scope_denied` with reason `preset_ceiling` | An allow of a kind above the host's preset ceiling. | Answer with a rejection. |
-| `invalid_arguments` | The `option_id` isn't one of the request's options, or a request without options was answered with no `answer`, or an elicitation's `answer` doesn't fit its schema. | Answer with one of the request's options, or an `answer` that fits. |
+| `invalid_arguments` | The `option_id` isn't one of the request's options, or a request without options was answered with no `answer`, or an elicitation's `answer` isn't `{ action, content? }` with a known `action`. | Answer with one of the request's options, or an `answer` of the right shape. |
 
 ## Versioning and compatibility
 
