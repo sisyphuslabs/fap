@@ -39,8 +39,8 @@ Every subscriber that reads [vocabulary 2](/protocol/events#vocabulary-2) sees t
 | Value | What happens |
 |---|---|
 | `"preset"` | The default. The preset answers at once. |
-| `{ "answer_ms": <n> }` | The request waits up to `n` milliseconds for a caller's answer, then the preset answers. |
-| `"wait"` | No fallback. The request stays pending until a caller answers it or the turn is interrupted. |
+| `{ "answer_ms": <n> }` | The request waits up to `n` milliseconds, from 1 to 3600000, for a caller's answer. When the window closes, the preset's answer goes to the agent and the request ends `timed_out`. |
+| `"wait"` | No window and no fallback. The request ends only by an answer, or `cancelled` when the turn is interrupted or ends. |
 
 ```js
 const created = await fap.thread_create({
@@ -77,8 +77,6 @@ const created = await fap.thread_create({
 | `deadline` | string | no | When the fallback answers, as an ISO 8601 time. Absent under `"wait"`. |
 | `fallback` | object | no | What answers at the deadline: `{ actor: "preset", preset, answer }`. |
 
-While it is pending, the request also appears in `thread_read` under `requests`.
-
 ## The request_resolved event
 
 ```json
@@ -98,8 +96,8 @@ While it is pending, the request also appears in `thread_read` under `requests`.
 | `answered` | A caller's answer resolved it. |
 | `declined` | A caller declined an elicitation. |
 | `cancelled` | The turn was interrupted, or the agent withdrew the request. |
-| `timed_out` | The deadline passed and there was no fallback answer to give. |
-| `auto` | The preset answered, at once or at the deadline. `by.actor` is `preset`. |
+| `timed_out` | An `answer_ms` window closed. `answer` is the preset's fallback, which the agent received, and `by.actor` is `preset`. |
+| `auto` | The preset answered at once, under `requests: "preset"`. `by.actor` is `preset`. |
 
 ## Answering: request_answer
 
@@ -114,14 +112,21 @@ await fap.request_answer({ thread: "tidy-readme", request_id: "r1", option_id: "
 | `option_id` | string | no | For a permission: the option chosen. |
 | `answer` | object | no | For a form elicitation: the values, which must fit the request's `schema`. Pass `{ "action": "decline" }` to decline. |
 | `comment` | string | no | Text the agent reads with the answer. A rejection with a comment is how a person says no and why. |
+| `all_scope` | boolean | no | Reach a thread of another workspace. |
 
 The call's access level is `operate`. It answers once the runner has settled the answer, or with a refusal.
+
+```json
+{ "kind": "ok", "thread": "00000000-0000-7000-8000-0000000000c1", "request_id": "r1", "outcome": "answered" }
+```
+
+While a request is pending, `thread_read` lists it under `requests`, and the thread view carries the same list.
 
 ## Who may allow what
 
 A preset never grants anything that outlasts the request. Its answer picks the first `allow_once` option, never `allow_always`.
 
-A caller's allow is held to the caller's own preset ceiling. An allow of a kind that ceiling wouldn't allow is refused with `scope_denied`, so a caller with a `read-only` ceiling cannot approve a command it couldn't run itself. A rejection is always allowed.
+A caller's allow is held to the host's [preset ceiling](/protocol/schema#host-ceilings). An allow of a kind that ceiling wouldn't allow is refused with `scope_denied` and reason `preset_ceiling`, so a host held to `read-only` cannot have a command approved through it. A rejection is always allowed.
 
 The preset's own answer follows this table, by the request's approval kind.
 
@@ -138,12 +143,12 @@ An elicitation is a question only a person can answer, so its fallback declines 
 
 | Code | When | What to do |
 |---|---|---|
-| `already_answered` | Another answer resolved the request first. | Read the `request_resolved` event for the outcome. |
-| `approval_unavailable` | No live runner holds the thread, so nothing can deliver the answer. | The request is gone with its turn. Read the thread. |
-| `not_found` | No pending request has that id. | Check `thread_read`'s `requests`. |
-| `scope_denied` | An allow of a kind above the caller's own preset ceiling. | Answer with a rejection, or answer from a caller whose ceiling allows it. |
-| `invalid_arguments` | The `option_id` isn't one of the request's options, or the `answer` doesn't fit its schema. | Answer with one of the request's options. |
+| `already_answered` | The request was resolved already. `details.outcome` says how. A resolved request stays in the log, so its id never becomes `not_found`. | Read the `request_resolved` event. |
+| `approval_unavailable` | No runner holds the request's turn, so nothing can deliver the answer. | Read the thread. |
+| `not_found` | The thread never raised a request with that id. `details.request_id` names it. | Check `thread_read`'s `requests`. |
+| `scope_denied` with reason `preset_ceiling` | An allow of a kind above the host's preset ceiling. | Answer with a rejection. |
+| `invalid_arguments` | The `option_id` isn't one of the request's options, or a request without options was answered with no `answer`, or an elicitation's `answer` doesn't fit its schema. | Answer with one of the request's options, or an `answer` that fits. |
 
 ## Versioning and compatibility
 
-A request is a pair of events of vocabulary 2. A subscriber that doesn't ask for vocabulary 2 sees neither, and reads the decision as the `notice` it always got, such as `declined command (read-only)`.
+A request is a pair of events of vocabulary 2. A subscriber that doesn't ask for vocabulary 2 sees neither. When the preset decides a permission request, the log also keeps the `notice` it always got, such as `declined command (read-only)`, so the default stream doesn't change.

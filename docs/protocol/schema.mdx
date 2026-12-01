@@ -73,6 +73,10 @@ omo-harness is the reference host, but any program can be a FAP host. This secti
 | `thread_retract`, `thread_set_model`, `thread_set_reasoning`, `thread_rename`, `devices` | follow this page where it offers them | leaving them out of `ops` |
 | `fleet` | (nothing) | leaving it out. It is the reference host's view across machines, not part of the core; a thread on another machine is still reached by its `<device>/<whole id>` address |
 | `install` | (nothing) | leaving it out. It installs the reference host itself, so it belongs to omo-harness and not to FAP |
+| `events()` with `vocabulary: 2` | serve vocabulary 2 as [Events](/protocol/events#vocabulary-2) describes, and report the vocabularies it serves in `hello` as `vocabularies` | serving vocabulary 1 alone and leaving `vocabularies` out of `hello` |
+| [Requests](/protocol/requests) and `request_answer` | raise every request of an agent on the ACP wire as a `request` and `request_resolved` pair, and settle the first valid answer | leaving `request_answer` out of `ops`, with no ACP wire |
+| [Content blocks](/protocol/content) in `thread_send` and `thread_create` | accept text and resource links, and refuse any other block a surface doesn't list in `capabilities.content` with `unsupported` | taking `message` and `prompt` text only, and answering `unsupported` for `content` |
+| The [ACP wire](/protocol/acp-wire) | follow that page where it offers it | leaving it out, an optional feature of a host: a spec with `wire: "acp"` is then rejected naming `wire` |
 | `access`, `preset_ceiling` in `hello` | report the ceilings it holds every call to, as [Host ceilings](#host-ceilings) describes | reporting `full` and `full-access`, a host that limits nothing |
 
 An op a host leaves out of `ops` answers `unsupported` with `details.op`, as [Thread setup](/protocol/thread-setup) describes. A host may add its own parameters, results and ops, as long as it names them so they can't collide with a later FAP name.

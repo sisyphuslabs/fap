@@ -17,8 +17,8 @@ FAP ("for agent protocol") is the one interface that omo-harness, the reference 
 | Driver contract with conformance clauses C01 to C15 | built |
 | Link: local, per-call and pipe routes, clauses L01 to L38 | built |
 | ACP coverage table, checked so no row is left without a verdict | built |
-| Event vocabulary modeled on ACP v2 (entities, upserts, chunks, requests, hooks, replay, graph) | planned, spec drafted |
-| Generic ACP wire | planned, slice A3 |
+| Event vocabulary 2, modeled on ACP v2 (entities, upserts, chunks, requests, replay) | built |
+| Generic ACP wire, ACP v1 and v2 | built, slice A3 |
 | Calls for the empty ACP rows | planned, slice A4 |
 | ACP agent face with round-trip proof | planned, slice A8 |
 | Relay and WebSocket routes | planned |
@@ -330,8 +330,6 @@ A call's parameters refuse unknown fields with `invalid_arguments`, because ever
 
 A host from before the pipe route has no `link serve`. The caller records `old_skill` and uses the per-call route for ten minutes, unless `OMO_HARNESS_LINK=pipe` is set, which refuses with `link_serve_missing`.
 
-<Note>Planned. A generic ACP wire. Whether it targets ACP v1 or v2 is still an open question (see below).</Note>
-
 ## Worked example
 
 This example runs an agent through the SDK and checks it the way a caller would. It's taken from [references/fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md), and the agent side matches the frames in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
@@ -363,7 +361,7 @@ A complete agent fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs
 
 ## Planned work
 
-<Note>Planned. An event vocabulary modeled on ACP v2 (entities, upserts, chunks, requests, hooks, replay, graph). The spec is drafted.</Note>
+<Note>Planned. Hooks, the dependency graph between threads and fleet-scope events, the parts of the event vocabulary spec that no ACP row needs.</Note>
 
 <Note>Planned. Calls for the empty ACP rows (slice A4) and an ACP agent face with round-trip proof (slice A8).</Note>
 
@@ -374,7 +372,12 @@ A complete agent fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs
 
 ## Open questions
 
-- One generic ACP driver for every agent that ships ACP, instead of per-vendor drivers.
-- The default for an approval raised on another device: preset answers, or raise it and wait.
 - Whether a turn stays first-class or is derived from state and messages.
-- Native target: ACP v1 or v2. The current lean is to negotiate v2 first and fall back to v1 per connection.
+
+Three earlier questions are answered.
+
+| Question | Answer |
+|---|---|
+| One generic ACP driver, or one per vendor | One generic [ACP wire](/protocol/acp-wire). What differs between agents is read from what they advertise or written in their spec file, never branched on by name. A spec maps each preset it offers to the agent's own mode or option, and without a map the agent offers `full-access` only, since an ACP permission request is advisory |
+| The default for an approval raised on another device | The preset answers at once, and the decision is recorded as a [request](/protocol/requests) pair. A thread created with `requests: { answer_ms }` waits that long for a caller first, and one created with `requests: "wait"` has no fallback |
+| ACP v1 or v2 | Both. Each version is a surface of the wire, `acp-v1` and `acp-v2`, and a thread keeps its version. The built-in agents list `acp-v1` first while ACP calls v2 a Preview |

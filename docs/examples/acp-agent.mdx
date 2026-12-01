@@ -64,7 +64,7 @@ for await (const ev of fap.events({ thread, from_turn: "t0001", until_idle: true
 }
 ```
 
-The agent asks to run the tests. The `request` event names its options, and the caller allows it once. Because the caller holds a `full-access` ceiling, its allow of a command is accepted, and the pair `request` and `request_resolved` stays in the thread's log. The agent then edits the failing test through the host's file methods, and its tool calls stream as `tool_call` upserts.
+The agent asks to run the tests. The `request` event names its options, and the caller allows it once. A host whose preset ceiling is `full-access` accepts an allow of a command, and the pair `request` and `request_resolved` stays in the thread's log. The agent then edits the failing test through the host's file methods, and its tool calls stream as `tool_call` upserts.
 
 ## 5. Close the thread
 

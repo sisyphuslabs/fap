@@ -365,9 +365,9 @@ An agent writes nothing more for a turn after its `turn_ended`, and nothing at a
 
 ### State and stop reasons
 
-A subscriber of [vocabulary 2](/protocol/events#vocabulary-2) also reads the thread's `state`: `running` while a turn works, `requires_action` while it waits on a [request](/protocol/requests), and `idle` when it's over. On ACP v1 and the FAP wire the host derives `state` from the prompt and its end. An ACP v2 agent reports it, and its turn ends at the `state` that says `idle`.
+A subscriber of [vocabulary 2](/protocol/events#vocabulary-2) on an [ACP](/protocol/acp-wire) thread also reads the thread's `state`. On ACP v1 the host derives it from the prompt and its reply. An ACP v2 agent reports it, and its turn ends at the `state` that says `idle`. Agents on the other wires report no `state`; their turns end at `turn_ended` as before.
 
-The `idle` state carries `stop_reason`, and the turn's status follows from it.
+An ACP turn's stop reason decides its status.
 
 | `stop_reason` | Turn status |
 |---|---|

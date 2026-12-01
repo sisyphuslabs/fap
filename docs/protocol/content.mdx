@@ -53,6 +53,7 @@ A block the surface doesn't take is refused at the call with `unsupported`, befo
 | One block, decoded | 5 MiB |
 | One message, all blocks decoded | 20 MiB |
 | A `message` string | 32768 bytes, as before |
+| The text a content list gives the turn: its text blocks and resource-link URIs, joined | 32768 bytes, the same message limit, so a long text block is refused |
 
 Over a limit the call answers `message_too_large`, and `details` gives the block's `index`, its `bytes` and the `limit`. Put the file on the agent's machine and send a `resource_link` to it instead.
 
