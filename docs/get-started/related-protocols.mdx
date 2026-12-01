@@ -21,7 +21,7 @@ The [Agent Client Protocol](https://agentclientprotocol.com) connects a code edi
 
 A generated table, [coverage-acp.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/coverage-acp.md), lists every method, notification, content block and capability field of the ACP schema, stable and unstable.
 
-Each row names what covers it, and the conformance clause that proves it once its slice is built. A verdict is one of five kinds.
+Each row names what covers it, and the conformance clause that proves it. A verdict is one of five kinds.
 
 | Verdict | Means |
 |---|---|
@@ -29,7 +29,7 @@ Each row names what covers it, and the conformance clause that proves it once it
 | `event <kind>` | An event kind carries it |
 | `host <file>` | The host answers the method in that file of the [ACP wire](/protocol/acp-wire) |
 | `capability <name>` | The ACP field decides a FAP capability, or is declared because the host serves it (`served`) or turns it into an event (`display`) |
-| `face <clause>` | The planned ACP agent face is to give it back unchanged, as a round-trip clause will prove |
+| `face <clause>` | The [ACP face](/protocol/acp-face) gives it back unchanged, as a round-trip clause proves |
 
 A row not covered yet names the planned piece of work that will add it. The table calls such a piece a slice and names it `A3`, `A4` or `A8`, and `U1` to `U4` for the unstable rows deferred with a reason. Running `bun coverage/acp.ts --check` in `scripts/` fails on any row without a valid verdict, and on a `capability` verdict the wire's own capability map doesn't hold.
 
