@@ -5,7 +5,7 @@ description: "Attach an agent without writing a driver"
 
 A spec file attaches an agent to the host without any code in the host. It's a JSON file named `<id>.json` in `~/.config/omo-harness/drivers/`, or in a folder named by `OMO_HARNESS_DRIVERS`. Once it's there, the agent appears in `harnesses()`, the call that lists the agents a machine can run, and callers start threads on it with `harness: "<id>"`.
 
-A spec's `wire` says how the host talks to the agent, and there are two.
+A spec's `wire` says how the host talks to the agent, and there are three.
 
 ## An agent that speaks FAP
 
@@ -32,6 +32,18 @@ A terminal agent has three limits.
 
 The bridge's code is in [hc-terminal.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/bridges/hc-terminal.ts).
 
+## An agent that speaks ACP
+
+```json
+{ "fap": 1, "id": "my-acp-agent", "label": "My agent over ACP", "wire": "acp",
+  "command": ["my-agent", "acp"],
+  "acp": { "versions": [1, 2], "presets": { "full-access": { "mode": "bypass" }, "read-only": { "mode": "plan" } } } }
+```
+
+Here `wire` is `acp`, for an agent that already speaks the Agent Client Protocol. The host acts as its ACP client. It reads what the agent can do from its `initialize` answer, so `steer` and `resume` aren't written here, and it answers the agent's permission requests, file reads and writes, and terminals.
+
+The `acp` block lists the ACP versions offered and maps each permission preset to the agent's own mode, config option or launch arguments. A preset left out isn't offered, and without a map the agent offers `full-access` only. [The ACP wire](/protocol/acp-wire) has every field, and [An ACP agent](/examples/acp-agent) attaches one.
+
 ## Fields
 
 | Field | Required | Meaning |
@@ -39,13 +51,14 @@ The bridge's code is in [hc-terminal.ts](https://github.com/sisyphuslabs/omo-har
 | `fap` | yes | The protocol version, which must be `1` |
 | `id` | yes | The harness id callers pass. 2 to 32 of `a-z 0-9 -`, starting with a letter |
 | `label` | yes | A display name |
-| `wire` | yes | `fap` or `terminal` |
+| `wire` | yes | `fap`, `terminal` or `acp` |
 | `command` | yes | The agent's argv, a non-empty list of strings. A first word that isn't a path is looked up on `PATH`. When the first word is an interpreter such as `bun`, `node`, `python3` or `sh` and the second is a path, that script is the agent |
 | `default_model` | | The model when the caller passes none. Without it, the agent gets `default` |
 | `steer` | | `true` or `false`. Says the agent answers `steer` frames. Always false over a terminal |
 | `resume` | | `true` or `false`. Says the agent can continue an earlier conversation. It sends a `session` frame during a turn, and the next process gets that id back in the `FAP_SESSION` environment variable |
 | `usage` | | What the agent's `usage` frames carry: `tokens` (the default), `tokens+cost` or `none` |
 | `env` | | Extra environment variables for the agent, an object of strings |
+| `acp` | | For `wire: "acp"` only: `versions`, `presets`, `reasoning` and `fs`, as [The ACP wire](/protocol/acp-wire#the-spec-file) lists them |
 
 Only switch on `steer` and `resume` when the agent really supports them. A capability that's on but fails at runtime is a bug that callers will hit.
 

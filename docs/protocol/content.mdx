@@ -1,0 +1,66 @@
+---
+title: "Content blocks"
+description: "Images, audio, files and links in messages and events"
+---
+
+A message is more than text when the agent can read more than text. FAP carries the same content blocks ACP does: text, an image, audio, a link to a resource, and an embedded resource. A caller sends them with `thread_send` and `thread_create`, and events of [vocabulary 2](/protocol/events#vocabulary-2) carry them back.
+
+## The blocks
+
+| `type` | Fields | Gated by |
+|---|---|---|
+| `text` | `text`, `annotations?` | Nothing |
+| `resource_link` | `uri`, `name`, `mime_type?`, `size?`, `title?`, `description?`, `annotations?` | Nothing |
+| `image` | `data` (base64), `mime_type`, `uri?`, `annotations?` | `content.image` |
+| `audio` | `data` (base64), `mime_type`, `annotations?` | `content.audio` |
+| `resource` | `resource`: `{ uri, mime_type?, text }` or `{ uri, mime_type?, blob }` | `content.resource` |
+
+`annotations` is `{ audience?, priority?, last_modified? }`. Field names are ACP's, written in snake case, and `_meta` on a block is kept unchanged.
+
+A block whose `type` the host doesn't know is carried as opaque JSON where the agent's surface takes it, and refused with `unsupported` where it doesn't.
+
+## Sending blocks
+
+```js
+await fap.thread_send({
+  thread: "fix-layout",
+  content: [
+    { type: "text", text: "The header overlaps the menu on this screenshot." },
+    { type: "image", mime_type: "image/png", data: pngBase64 },
+  ],
+})
+```
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `message` | string | one of the two | Text only, as before. |
+| `content` | list of blocks | one of the two | The message as blocks. |
+
+`thread_create` takes `content` beside `prompt` the same way. When a call carries `content`, the turn's message is the text of its blocks, so an agent that reads only text still gets the words.
+
+## Capabilities
+
+`harnesses()` lists, for each surface, which blocks the agent takes under `content`. Text and resource links are always taken. For an agent on the [ACP wire](/protocol/acp-wire) the list comes from the agent's own `promptCapabilities`.
+
+A block the surface doesn't take is refused at the call with `unsupported`, before anything reaches the agent. `details` names the block type and the `supported` list. The host never drops a block silently.
+
+## Size limits
+
+| Limit | Value |
+|---|---|
+| One block, decoded | 5 MB |
+| One message, all blocks decoded | 20 MB |
+
+Over either limit the call answers `message_too_large`. Put the file on the agent's machine and send a `resource_link` to it instead.
+
+## Blocks in events
+
+Events of vocabulary 2 carry blocks where ACP does: a `message` holds a `content` list, a `message_chunk` appends one block, and a tool call's content can hold a block. A subscriber that keeps today's stream sees the text of those blocks only.
+
+## Errors
+
+| Code | When | What to do |
+|---|---|---|
+| `unsupported` | A block type the surface doesn't take. `details` names it and lists `supported`. | Send a block the surface takes, or a `resource_link`. |
+| `message_too_large` | A block over 5 MB, or a message over 20 MB. | Send a `resource_link` to a file on that machine. |
+| `invalid_arguments` | A block is malformed, or both `message` and `content` are missing. | Fix the block. |

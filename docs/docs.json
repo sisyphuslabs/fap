@@ -37,6 +37,9 @@
                   "protocol/prompt-turn",
                   "protocol/events",
                   "protocol/tool-calls",
+                  "protocol/content",
+                  "protocol/requests",
+                  "protocol/acp-wire",
                   "protocol/steering",
                   "protocol/receipts",
                   "protocol/link",
@@ -58,6 +61,7 @@
             "pages": [
               "examples/minimal-agent",
               "examples/spec-files",
+              "examples/acp-agent",
               "examples/calling-from-code",
               "examples/another-machine",
               "examples/link-frames"

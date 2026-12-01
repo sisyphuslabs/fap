@@ -1,0 +1,76 @@
+---
+title: "An ACP agent"
+description: "Attach an agent that speaks ACP and drive it through FAP"
+---
+
+This walk-through attaches an agent that already speaks the Agent Client Protocol, checks what the host learned about it, and runs one turn with a permission request a caller answers. The [ACP wire](/protocol/acp-wire) page has every rule this page uses.
+
+The agent here is `my-agent`, started with `my-agent acp`. The stand-in agent the host's own tests use, [fake-acp.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/tests/support/fake-acp.ts), behaves the same way and can take its place.
+
+## 1. Write the spec file
+
+Save this as `~/.config/omo-harness/drivers/my-acp-agent.json`.
+
+```json
+{ "fap": 1, "id": "my-acp-agent", "label": "My agent over ACP", "wire": "acp",
+  "command": ["my-agent", "acp"],
+  "acp": {
+    "versions": [1],
+    "presets": {
+      "full-access":  { "mode": "bypass" },
+      "accept-edits": { "mode": "accept-edits" }
+    }
+  } }
+```
+
+The two presets map to the agent's own session modes. Read the mode ids from the agent's `session/new` answer, or its documentation. A preset left out of the map isn't offered.
+
+## 2. Check what the host learned
+
+```js
+import { connect } from "<skill>/scripts/sdk.ts"
+const fap = connect()
+const list = await fap.harnesses()
+const row = list.harnesses.find((h) => h.id === "my-acp-agent")
+console.log(row.surfaces[0].acp, row.surfaces[0].capabilities)
+```
+
+The host asked the agent's `initialize` once, without opening a session, and kept the answer. The row says which ACP version was negotiated, the agent's name and sign-in methods, and the FAP capabilities the agent's answer maps to: whether it resumes, which content blocks it takes, and so on. A spec that failed to load is under `list.rejected`, with a reason naming the field.
+
+## 3. Start a thread that waits for answers
+
+```js
+const created = await fap.thread_create({
+  harness: "my-acp-agent",
+  prompt: "Run the tests, then fix the failing date test",
+  permission_preset: "accept-edits",
+  requests: { answer_ms: 120_000 },
+})
+const thread = created.thread.thread
+```
+
+Under `accept-edits` the host declares file writes to the agent but no terminal, and the preset would decline a command. With `answer_ms` the request waits two minutes for a caller before the preset answers.
+
+## 4. Follow the events and answer the request
+
+```js
+for await (const ev of fap.events({ thread, from_turn: "t0001", until_idle: true, vocabulary: 2 })) {
+  if (ev.kind === "request" && ev.request_kind === "permission") {
+    const allow = ev.options.find((o) => o.option_kind === "allow_once")
+    await fap.request_answer({ thread, request_id: ev.request_id, option_id: allow.option_id })
+  }
+  if (ev.kind === "tool_call") console.log(ev.tool_call_id, ev.status ?? "", ev.title ?? "")
+  if (ev.kind === "turn_ended") console.log(ev.status, ev.response)
+}
+```
+
+The agent asks to run the tests. The `request` event names its options, and the caller allows it once. Because the caller holds a `full-access` ceiling, its allow of a command is accepted, and the pair `request` and `request_resolved` stays in the thread's log. The agent then edits the failing test through the host's file methods, and its tool calls stream as `tool_call` upserts.
+
+## 5. Close the thread
+
+```js
+await fap.thread_read({ thread, wait_ms: 120_000 })
+await fap.thread_close({ thread })
+```
+
+The host sends `session/close` when the agent advertises it and closes the agent's stdin. Every terminal the agent opened is released with it.

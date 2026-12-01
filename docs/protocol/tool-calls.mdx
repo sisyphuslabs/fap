@@ -5,7 +5,7 @@ description: "How tool use is reported"
 
 FAP doesn't run tools for the agent. The agent runs its own tools and reports each call, so a caller can see what happened and count the failures.
 
-This page covers four things: the two tool frames an agent writes, the `tool` event a caller reads back, the `failures` count on a turn, and what the permission preset does. For the rest of the agent wire, see the [overview](/protocol/overview) and [Prompt turn](/protocol/prompt-turn).
+This page covers the two tool frames an agent writes, the `tool` event a caller reads back, the tool call entity of [vocabulary 2](/protocol/events#vocabulary-2) and its terminals, the `failures` count on a turn, and what the permission preset does. For the rest of the agent wire, see the [overview](/protocol/overview) and [Prompt turn](/protocol/prompt-turn).
 
 ## Overview
 
@@ -76,6 +76,42 @@ The host stores each tool frame as a `tool` event in the thread's `events.ndjson
 `content` is always a string. To read a tool's input as an object, parse the start event's `content` with `JSON.parse`.
 
 The watch command prints the same event as one line, `tool <turn id> <tool name>`, as [monitors.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/monitors.md) describes.
+
+### The tool call entity (vocabulary 2)
+
+A subscriber that asks for `vocabulary: 2` reads a tool call as one entity instead of two flat events. Every event for the call is an upsert of the same `tool_call_id`: the first creates it, and later ones change its status, title, input, output and content in place.
+
+```json
+{ "seq": 4, "turn_id": "t0001", "at": "2026-01-01T10:00:00.000Z", "v": 2, "kind": "tool_call", "tool_call_id": "call_7", "title": "Edit src/date.ts", "tool_kind": "edit", "status": "pending", "locations": [{ "path": "src/date.ts", "line": 12 }] }
+{ "seq": 6, "turn_id": "t0001", "at": "2026-01-01T10:00:01.000Z", "v": 2, "kind": "tool_call", "tool_call_id": "call_7", "status": "completed", "content": [{ "type": "diff", "path": "src/date.ts", "old_text": "...", "new_text": "..." }] }
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `tool_call_id` | string | The call's id. |
+| `name` | string | The tool's name, where the agent reports one. |
+| `title` | string | A line a person can read. |
+| `tool_kind` | string | `read`, `edit`, `delete`, `move`, `search`, `execute`, `think`, `fetch`, `switch_mode` or `other`. |
+| `status` | string | `pending`, `in_progress`, `paused`, `completed`, `failed` or `cancelled`. |
+| `content` | list | Text blocks, diffs, terminals by `terminal_id`, or a reference to another session. Replaces the list. |
+| `locations` | list | `{ path, line? }` the call touches. |
+| `raw_input`, `raw_output` | any JSON | The tool's input and output as the agent sent them. |
+| `parent_tool_call_id` | string | The call this one runs inside. |
+| `capabilities` | object | What a caller may do to this one call. |
+
+An agent on the FAP wire gets the entity too: its `tool_start` creates the call with `status: "in_progress"` and its `tool_end` sets `completed` or `failed`. A call that ends `failed` counts in `failures` whichever way it was reported, and the two `tool` events are still written.
+
+### Terminals (vocabulary 2)
+
+A terminal is a process the agent runs, reported as its own entity keyed by `terminal_id`. A tool call shows one by listing `{ "type": "terminal", "terminal_id": ... }` in its content.
+
+```json
+{ "v": 2, "kind": "terminal", "terminal_id": "term_1", "command": "bun test", "cwd": "/work" }
+{ "v": 2, "kind": "terminal_chunk", "terminal_id": "term_1", "data": "MSBmYWlsCg==" }
+{ "v": 2, "kind": "terminal", "terminal_id": "term_1", "exit_status": { "exit_code": 1 } }
+```
+
+`terminal_chunk` carries base64 bytes, appended to the output. `exit_status` arrives when the process ends, and `truncated` says the kept output was cut from its start. On the [ACP wire](/protocol/acp-wire#terminals) the host itself runs these processes for an ACP v1 agent, and an ACP v2 agent reports its own.
 
 ### failures on a turn (thread_read answer)
 
@@ -149,6 +185,7 @@ The preset is one of `full-access`, `auto`, `accept-edits` or `read-only`. What 
 |---|---|
 | Spec file with `wire: "fap"` | The host accepts all four and hands the choice over as `FAP_PRESET`. The agent enforces it. The agent wire has no approval frame, so the host never sees or answers the agent's permission questions. |
 | Spec file with `wire: "terminal"` | Only `full-access` is offered. The bridge can't answer a dialog, so the agent gets no preset. |
+| Spec file with `wire: "acp"` | The spec maps each preset it offers to the agent's own mode or option. The agent's permission requests become [requests](/protocol/requests), which a caller or the preset answers, and the host declares file writes and terminals only under a preset that allows them. |
 | Built-in driver | The driver maps the preset to the agent's own permission mode, and the host answers whatever the agent still asks, as below. |
 
 The rest of this section is about built-in drivers. A runner, the host process that drives a thread's turns, has no human to ask. When the agent raises an approval or a question, the thread's preset answers it at once. The request is one of five kinds: `command`, `file_change`, `permission`, `question` or `other`.
@@ -160,7 +197,7 @@ The rest of this section is about built-in drivers. A runner, the host process t
 | `auto` | None. The agent's own policy has already let through what it could prove safe, and the host declines whatever it still asks. |
 | `read-only` | None. |
 
-Each answer is logged as a `notice` event, such as `declined command (read-only)` or `allowed file_change (accept-edits)`. The table is in [approvals.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/approvals.ts), and [harnesses.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/harnesses.md) lists the mode each driver maps a preset to.
+Each answer is logged as a `notice` event, such as `declined command (read-only)` or `allowed file_change (accept-edits)`. On the ACP wire the answer is also a `request` and `request_resolved` pair, and a thread created with a `requests` setting lets a caller answer first. The table is in [approvals.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/approvals.ts), and [harnesses.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/harnesses.md) lists the mode each driver maps a preset to.
 
 <img className="block dark:hidden" src="/images/diagrams/tool-calls-2-light.svg" alt="Diagram: a preset declines an approval" />
 <img className="hidden dark:block" src="/images/diagrams/tool-calls-2-dark.svg" alt="Diagram: a preset declines an approval" />

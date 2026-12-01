@@ -1,0 +1,248 @@
+---
+title: "The ACP wire"
+description: "Attaching an agent that speaks the Agent Client Protocol"
+---
+
+An agent that already speaks the [Agent Client Protocol](https://agentclientprotocol.com) (ACP) attaches to a FAP host with one spec file and no code. The spec's `wire` is `acp`. The host then acts as the agent's ACP client: it negotiates a version, opens and resumes sessions, sends prompts, folds every `session/update` into a FAP event, and answers what the agent asks of its client.
+
+This page covers the spec file, version choice, what the host declares and reads, presets, and what the host answers. The code is in [scripts/src/wire/acp/](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/src/wire/acp), and [The ACP agent example](/examples/acp-agent) attaches one agent step by step.
+
+## Overview
+
+```
+caller -> FAP calls -> host -> runner -> wire acp <-> the agent (JSON-RPC 2.0 on stdin and stdout)
+```
+
+A caller sees no difference between a thread on the ACP wire and any other thread. It creates the thread, sends messages and reads events with the same calls. What the ACP wire adds is visible in three places: the capabilities `harnesses()` reports for the agent, the events of [vocabulary 2](/protocol/events#vocabulary-2), and [requests](/protocol/requests) the agent raises.
+
+The wire runs one agent process per runner, as the FAP wire does. A turn is one `session/prompt`. The host does not see work the agent starts with no prompt, because a runner stops its process when no turn is queued, so the wire declares that it reports no unprompted turns.
+
+## The spec file
+
+```json
+{ "fap": 1, "id": "my-acp-agent", "label": "My agent over ACP", "wire": "acp",
+  "command": ["my-agent", "acp"],
+  "usage": "tokens",
+  "acp": {
+    "versions": [1, 2],
+    "presets": {
+      "full-access":  { "config": { "mode": "bypass" } },
+      "accept-edits": { "config": { "mode": "accept-edits" } },
+      "read-only":    { "mode": "plan" }
+    },
+    "reasoning": ["low", "medium", "high"]
+  } }
+```
+
+Every field the FAP wire knows keeps its meaning (see [Spec files](/examples/spec-files#fields)). `steer` and `resume` are not written: the host reads both from the agent. The `acp` block adds these.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `acp.versions` | list of `1`, `2` | no | The ACP versions the harness offers, in order. Each becomes a surface, `acp-v1` and `acp-v2`, and the first is the default. Without it, `[1]` |
+| `acp.presets` | object | no | Maps each permission preset the agent offers to how the host sets it. The presets offered are its keys. Without it, the agent offers `full-access` only |
+| `acp.presets.<preset>.config` | object | no | Config option values to set, by option id |
+| `acp.presets.<preset>.mode` | string | no | A session mode to set with `session/set_mode` |
+| `acp.presets.<preset>.args` | list of strings | no | Extra launch arguments |
+| `acp.reasoning` | list of strings | no | The reasoning levels the agent's `thought_level` option takes |
+| `acp.fs` | boolean | no | `false` stops the host declaring file reads. Default `true` |
+
+A permission request is advisory in ACP: an agent may act without asking. So the host can only promise a preset it knows how to set on the agent, and an agent without a map offers `full-access` alone.
+
+## Choosing a version
+
+ACP has two versions, and both are in use. The host speaks both. A thread keeps the surface it was created on, so it keeps its version for life.
+
+| Surface | ACP version | Listed |
+|---|---|---|
+| `acp-v1` | 1 | First, while ACP calls v2 a Preview |
+| `acp-v2` | 2 | When the spec lists `2`; a create asks for it with `surface: "acp-v2"` |
+
+At each runner's start the host sends `initialize` in the pinned version's shape. If the agent answers with another version, the turn ends `error` with `error_kind: "acp_version_changed"`, since a thread can't change its version. An agent that answers `-32022` names the versions it supports, and the turn ends the same way.
+
+## The probe
+
+`harnesses()` learns what an ACP agent can do without opening a session. The host starts the agent, sends `initialize`, keeps the whole answer and stops the agent. No session is opened and no login starts.
+
+The answer is kept per binary identity and spec, and `harnesses({ refresh: true })` asks again. A command with no stable identity, such as an adapter started through `npx`, is asked again after a day. A runner also reads `initialize` afresh at its own start, and refuses a turn whose capability has gone.
+
+Each surface of the harness's row then carries the capabilities below and an `acp` block.
+
+```json
+{ "acp": { "agent": { "name": "my-agent", "version": "1.4.0" }, "version": 1,
+           "auth_methods": [{ "id": "browser", "name": "Sign in with a browser" }] } }
+```
+
+| Field | Meaning |
+|---|---|
+| `acp.agent` | The agent's `name` and `version`, as its `initialize` answer gives them |
+| `acp.version` | The ACP version negotiated |
+| `acp.auth_methods` | The ids and names of the agent's sign-in methods |
+
+## What the host reads from the agent
+
+| ACP field (v1 name) | FAP capability | What it gates |
+|---|---|---|
+| `loadSession`, `sessionCapabilities.resume` | `resume` | Continuing a conversation in a new runner |
+| `promptCapabilities.image`, `.audio`, `.embeddedContext` | `content.image`, `content.audio`, `content.resource` | Which [content blocks](/protocol/content) `thread_send` accepts |
+| `mcpCapabilities.http`, `.sse` (v2 adds `stdio`) | `mcp.http`, `mcp.sse`, `mcp.stdio` | Which MCP servers a create accepts |
+| `sessionCapabilities.list`, `.delete` | `sessions.list`, `sessions.delete` | Listing and deleting the agent's own sessions |
+| `sessionCapabilities.close` | `close` | Sending `session/close` |
+| `sessionCapabilities.additionalDirectories` | `add_dirs` | `add_dirs` on a create |
+| `sessionCapabilities.systemPrompt` and its modes | `system_prompt` | `system_prompt` on a create |
+| `auth`, `auth.logout` | `account`, `account.logout` | Signing in and out |
+| Unstable `fork`, `options`, `status`, `title`, `auth.status` | `fork`, `models`, `recover`, `rename`, `account.status` | The matching call |
+
+The map is data in [capabilities.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/src/wire/acp/capabilities.ts), and the coverage table checks every capability row against it. The host never sends a method or field the agent did not advertise, and a FAP call that needs a missing capability is refused with `unsupported` before anything is sent.
+
+An agent may send shapes outside the pinned ACP schema, such as a `models` object beside `modes`, `usage` in a prompt reply, or `_meta` keys with meaning. The host reads these where it knows them and keeps the rest unchanged. What it writes always matches the schema.
+
+## What the host declares as a client
+
+The host declares exactly what it serves for this thread. A capability the preset would refuse is not declared, so an agent never asks for something the host then silently declines.
+
+| Client capability | Declared when |
+|---|---|
+| `fs.readTextFile` | Always, unless the spec sets `acp.fs: false` |
+| `fs.writeTextFile` | The preset allows `file_change`: `full-access` and `accept-edits` |
+| `terminal` | The preset allows `command`: `full-access` |
+| `elicitation.form`, `elicitation.url` | Always. An elicitation becomes a [request](/protocol/requests) |
+| `auth.terminal` | Always. A terminal sign-in method is handed to a person, never run |
+| `plan`, `session.compaction`, `session.configOptions` and its `boolean`, `session.notices`, `subagents` | Always. Each becomes an event kind |
+
+File and terminal methods exist on ACP v1 only. On `acp-v2` the host declares elicitation and terminal sign-in.
+
+## Sessions
+
+| Situation | What the host sends |
+|---|---|
+| The thread has no session yet | `session/new` with `cwd`, and the additional directories and system prompt when advertised |
+| The thread has a session, and `resume` is advertised (always on v2) | `session/resume` |
+| The thread has a session, and only `loadSession` is advertised | `session/load`. The updates it replays before its reply are not this turn's events, and are dropped |
+| The agent advertises neither | A fresh session in each runner. The surface says `resume: false` |
+| The runner stops | `session/close` when advertised (always on v2), then stdin is closed |
+
+## Prompts and stop reasons
+
+`session/prompt` carries the turn's [content blocks](/protocol/content). Text and resource links are always accepted. An image, audio or embedded resource the agent did not advertise is refused at `thread_send` with `unsupported`, before anything is sent.
+
+On v1 the prompt's reply ends the turn.
+
+| ACP stop reason | Turn status | `harness_status` |
+|---|---|---|
+| `end_turn` | `success` | `end_turn` |
+| `cancelled` | `interrupted` | `cancelled` |
+| `refusal`, `max_tokens`, `max_turn_requests` | `error` | the stop reason |
+
+A `usage` object in the reply is read when present. On v2 the reply only accepts the prompt, and the turn ends at the `state_update` that reports `idle`; its stop reason maps the same way.
+
+## Updates
+
+Every `session/update` variant becomes one event of [vocabulary 2](/protocol/events#vocabulary-2).
+
+| ACP update | Event kind |
+|---|---|
+| `user_message_chunk`, `agent_message_chunk`, `agent_thought_chunk` | `message_chunk` with `role` `user`, `assistant` or `thought` |
+| v2 `user_message`, `agent_message`, `agent_thought` | `message` |
+| `session_message`, `session_message_chunk` | `peer_message`, `peer_message_chunk` |
+| `tool_call`, `tool_call_update` | `tool_call` |
+| v2 `tool_call_content_chunk` | `tool_call_chunk` |
+| v2 `terminal_update`, `terminal_output_chunk` | `terminal`, `terminal_chunk` |
+| `plan`, `plan_update` | `plan` |
+| `plan_removed` | `plan_removed` |
+| v2 `state_update` | `state` |
+| `session_info_update` | `info` |
+| `usage_update` | `usage` |
+| `notice` | `notice` |
+| `config_option_update`, `current_mode_update` | `config` |
+| `available_commands_update` | `commands` |
+| `compaction_update`, `compaction_summary_chunk` | `compaction`, `compaction_chunk` |
+| `subagent_update` | `subagent` |
+| v2 `replay_complete` | `replay_complete` |
+| Any other variant | `other`, with the update kept whole |
+
+A v1 `plan` carries the whole plan and no id, so it becomes a `plan` event with one fixed id per thread.
+
+Today's kinds are still written beside the new ones. A message chunk also adds to the turn's `assistant` text, and a tool call still writes its two `tool` events and counts in the turn's `failures` when it ends `failed`.
+
+## What the host answers
+
+The agent calls methods on its client too. The host serves them on the agent's own machine, inside the thread's folders.
+
+| The agent calls | The host |
+|---|---|
+| `session/request_permission` | Raises a [request](/protocol/requests) of kind `permission`. A caller or the preset answers it |
+| `fs/read_text_file` | Reads the file inside the thread's root set, with `line` and `limit` |
+| `fs/write_text_file` | Writes the file inside the root set. Declared only when the preset allows file changes |
+| `terminal/create`, `terminal/output`, `terminal/wait_for_exit`, `terminal/kill`, `terminal/release` | Runs the command as a process of the runner and reports it as a `terminal` entity. Declared only under `full-access` |
+| `elicitation/create`, `elicitation/complete` | Raises a request of kind `elicitation`, and resolves it on `complete` |
+| A method whose name starts with `_` | Answers `-32601`, method not found. A notification of that kind is ignored |
+
+### Files
+
+The root set is the thread's `cwd` and its `add_dirs`. A path is resolved through symlinks first and then compared by path segments.
+
+| Case | Answer |
+|---|---|
+| A path outside the root set, or a symlink that leads out | An error, and a `notice` event |
+| A target that is not a regular file | An error, and a `notice` event |
+| A missing file on read | `-32002`, resource not found |
+| A write to a file that controls execution or approval, such as anything under `.git/` or an agent's settings or MCP configuration | Treated as kind `permission`, so it needs `full-access` |
+
+File content is never written to an event.
+
+### Terminals
+
+A terminal's command runs without a shell, in a folder inside the root set. Its output is kept up to the agent's `outputByteLimit`, cut from the start at a character boundary, and `truncated` says so.
+
+A `terminal` event reports the command and later the exit status, and `terminal_chunk` events carry the output. A terminal ends on `terminal/kill`, on `terminal/release`, when its session closes, and when the runner dies. No process is left behind.
+
+### Permissions
+
+The approval kind comes from the tool call the agent names.
+
+| Tool call kind | Approval kind |
+|---|---|
+| `edit`, `delete`, `move` | `file_change` |
+| `execute` | `command` |
+| Any other | `permission` |
+
+The preset's fallback picks among the agent's options. An allow picks the first `allow_once` option and never `allow_always`, so a preset grants nothing that outlasts the request. A decline picks `reject_once`, then any reject option, then the `cancelled` outcome. When a turn is interrupted, every pending request is answered `cancelled`, as ACP requires of a client. [Requests](/protocol/requests) covers who may answer and when.
+
+## Cancel
+
+`thread_interrupt` sends the `session/cancel` notification. A request of the host's own that an interrupt or close overtakes, such as a long `session/load`, is withdrawn with `$/cancel_request`. When the agent withdraws a request it made of the host, such as a terminal wait or a permission, the host answers `-32800`.
+
+## Modes, options and models
+
+The agent's config options are kept as the thread's config and reported as `config` events.
+
+| FAP setting | Where it goes |
+|---|---|
+| The thread's model | The option of category `model`. An agent that answers the older `models` object gets `session/set_model` |
+| The reasoning level | The option of category `thought_level` |
+| The preset | Whatever the spec's `acp.presets` maps |
+
+An agent with session modes and no mode option gets `session/set_mode`. A model the agent does not list ends the turn `error`, with the list it does take. The model `default` sets nothing.
+
+## Sign-in
+
+An agent that answers `-32000`, authentication required, ends the turn `error` with `error_kind: "auth_required"` and a `next_action` naming the sign-in call.
+
+## Steering
+
+An agent whose `initialize` answer advertises `_meta.steering.supported` takes a steer on v1 as the `_session/steering` extension, with `idleBehavior: "promptRequired"`. An agent that is already idle hands the message back, and the host queues it as the next turn. On v2 a message sent while a turn runs is a second `session/prompt`, which the `acp-v2` surface offers as `steer`.
+
+## Errors
+
+| Code | When | What to do |
+|---|---|---|
+| `unsupported` | A call needs a capability the agent did not advertise, such as an image block, an MCP transport or a preset the spec doesn't map. `details` names the capability | Use what `harnesses()` lists for the surface |
+| `harness_unavailable` | The agent's command is not on that machine, or its probe failed | Install the agent, then `harnesses({ refresh: true })` |
+| A turn ending `error` with `error_kind: "acp_version_changed"` | The agent answered another ACP version than the thread's surface | Create a new thread on the surface the agent now speaks |
+| A turn ending `error` with `error_kind: "auth_required"` | The agent needs a sign-in | Follow `next_action` |
+
+## Versioning and compatibility
+
+The agent wire stays FAP version 1. `"wire": "acp"` is a third value of the spec's existing `wire` field, so a host that doesn't know it rejects the file with a reason naming `wire`, and nothing else changes.
+
+The ACP side is pinned to one commit of the ACP schema. When that pin moves, a new update variant, content block or capability fails the host's conformance checks until it is handled, and the [coverage table](/get-started/related-protocols#how-much-of-acp-fap-covers) lists every row.

@@ -1,0 +1,148 @@
+---
+title: "Requests"
+description: "Permission requests and questions an agent raises, and who answers them"
+---
+
+An agent sometimes stops and asks: may I run this command, may I edit this file, which of these options do you want. The runner that drives the agent has no person in front of it, and the caller that could answer may be on another machine. So FAP makes the question an event on the thread's stream and the answer an ordinary call.
+
+This page covers the `request` and `request_resolved` events, the `request_answer` call, the thread's `requests` setting that decides how long a request waits, and who may allow what. Requests are raised by agents on the [ACP wire](/protocol/acp-wire). The built-in drivers for other agents still answer by preset alone, as [Tool calls](/protocol/tool-calls#permissions) describes.
+
+## Overview
+
+<img className="block dark:hidden" src="/images/diagrams/requests-light.svg" alt="Diagram: a request answered by a caller" />
+<img className="hidden dark:block" src="/images/diagrams/requests-dark.svg" alt="Diagram: a request answered by a caller" />
+
+<Accordion title="Mermaid source">
+
+```mermaid
+sequenceDiagram
+    participant C as Caller
+    participant H as Host
+    participant A as Agent
+    A->>H: session/request_permission (tool call, options)
+    H-->>C: request (request_id, request_kind: permission, options)
+    C->>H: request_answer({ thread, request_id, option_id })
+    H->>A: outcome: selected option_id
+    H-->>C: request_resolved (outcome: answered, by.actor: user)
+```
+
+</Accordion>
+
+A request is always recorded as a pair of events, even when nobody waits for an answer. The thread's preset answers at once by default, as it did before requests existed, and the pair then says so with `outcome: "auto"`.
+
+Every subscriber that reads [vocabulary 2](/protocol/events#vocabulary-2) sees the `request`. The first valid answer resolves it everywhere.
+
+## The thread's requests setting
+
+`thread_create` takes `requests`, which says how long a request waits for a caller.
+
+| Value | What happens |
+|---|---|
+| `"preset"` | The default. The preset answers at once. |
+| `{ "answer_ms": <n> }` | The request waits up to `n` milliseconds for a caller's answer, then the preset answers. |
+| `"wait"` | No fallback. The request stays pending until a caller answers it or the turn is interrupted. |
+
+```js
+const created = await fap.thread_create({
+  harness: "my-acp-agent", prompt: "Tidy the README", permission_preset: "accept-edits",
+  requests: { answer_ms: 60_000 },
+})
+```
+
+## The request event
+
+```json
+{ "seq": 7, "turn_id": "t0001", "at": "2026-01-01T10:00:00.000Z", "v": 2, "kind": "request",
+  "request_id": "r1", "request_kind": "permission", "title": "Run bun test",
+  "subject": { "type": "command", "command": "bun test", "cwd": "/work" },
+  "options": [
+    { "option_id": "allow", "name": "Allow once", "option_kind": "allow_once" },
+    { "option_id": "reject", "name": "Reject", "option_kind": "reject_once" } ],
+  "blocking": true, "deadline": "2026-01-01T10:01:00.000Z",
+  "fallback": { "actor": "preset", "preset": "accept-edits", "answer": { "option_id": "reject" } } }
+```
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `request_id` | string | yes | The request's id within the thread. |
+| `request_kind` | string | yes | `permission` or `elicitation`. A `_`-prefixed value is an extension. |
+| `title` | string | yes | One line a person can read. |
+| `description` | string | no | More detail. |
+| `subject` | object | no | What is being decided. `type` is `tool_call` (with the tool call), `command` (with `command`, `cwd`, and the ids it belongs to) or `patch` (with a `diff`). |
+| `options` | list | no | For a permission: `{ option_id, name, option_kind }`, where `option_kind` is `allow_once`, `allow_always`, `reject_once` or `reject_always`. |
+| `schema` | object | no | For a form elicitation: the JSON Schema of the answer. |
+| `url` | string | no | For a URL elicitation: the page the person opens. |
+| `blocking` | boolean | yes | `true` when the agent waits on the answer. |
+| `deadline` | string | no | When the fallback answers, as an ISO 8601 time. Absent under `"wait"`. |
+| `fallback` | object | no | What answers at the deadline: `{ actor: "preset", preset, answer }`. |
+
+While it is pending, the request also appears in `thread_read` under `requests`.
+
+## The request_resolved event
+
+```json
+{ "seq": 8, "turn_id": "t0001", "at": "2026-01-01T10:00:20.000Z", "v": 2, "kind": "request_resolved",
+  "request_id": "r1", "outcome": "answered", "answer": { "option_id": "allow" }, "by": { "actor": "user" } }
+```
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `request_id` | string | yes | The request it resolves. |
+| `outcome` | string | yes | `answered`, `declined`, `cancelled`, `timed_out` or `auto`. |
+| `answer` | any JSON | no | The answer that resolved it. |
+| `by` | object | no | Who answered: `actor` is `user`, `agent` or `preset`. |
+
+| Outcome | When |
+|---|---|
+| `answered` | A caller's answer resolved it. |
+| `declined` | A caller declined an elicitation. |
+| `cancelled` | The turn was interrupted, or the agent withdrew the request. |
+| `timed_out` | The deadline passed and there was no fallback answer to give. |
+| `auto` | The preset answered, at once or at the deadline. `by.actor` is `preset`. |
+
+## Answering: request_answer
+
+```js
+await fap.request_answer({ thread: "tidy-readme", request_id: "r1", option_id: "allow" })
+```
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `thread` | string | yes | The thread, as every call names it. |
+| `request_id` | string | yes | The pending request. |
+| `option_id` | string | no | For a permission: the option chosen. |
+| `answer` | object | no | For a form elicitation: the values, which must fit the request's `schema`. Pass `{ "action": "decline" }` to decline. |
+| `comment` | string | no | Text the agent reads with the answer. A rejection with a comment is how a person says no and why. |
+
+The call's access level is `operate`. It answers once the runner has settled the answer, or with a refusal.
+
+## Who may allow what
+
+A preset never grants anything that outlasts the request. Its answer picks the first `allow_once` option, never `allow_always`.
+
+A caller's allow is held to the caller's own preset ceiling. An allow of a kind that ceiling wouldn't allow is refused with `scope_denied`, so a caller with a `read-only` ceiling cannot approve a command it couldn't run itself. A rejection is always allowed.
+
+The preset's own answer follows this table, by the request's approval kind.
+
+| Preset | Allows |
+|---|---|
+| `full-access` | `command`, `file_change`, `permission` and `other` |
+| `accept-edits` | `file_change` |
+| `auto` | None |
+| `read-only` | None |
+
+An elicitation is a question only a person can answer, so its fallback declines under every preset.
+
+## Errors
+
+| Code | When | What to do |
+|---|---|---|
+| `already_answered` | Another answer resolved the request first. | Read the `request_resolved` event for the outcome. |
+| `approval_unavailable` | No live runner holds the thread, so nothing can deliver the answer. | The request is gone with its turn. Read the thread. |
+| `not_found` | No pending request has that id. | Check `thread_read`'s `requests`. |
+| `scope_denied` | An allow of a kind above the caller's own preset ceiling. | Answer with a rejection, or answer from a caller whose ceiling allows it. |
+| `invalid_arguments` | The `option_id` isn't one of the request's options, or the `answer` doesn't fit its schema. | Answer with one of the request's options. |
+
+## Versioning and compatibility
+
+A request is a pair of events of vocabulary 2. A subscriber that doesn't ask for vocabulary 2 sees neither, and reads the decision as the `notice` it always got, such as `declined command (read-only)`.

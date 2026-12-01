@@ -220,6 +220,7 @@ Without `replay`, `from_turn` or `from_seq`, a stream skips turns that had alrea
 | `until_idle` | boolean | no | End the iterator with `idle` once no runner holds the thread. |
 | `from_turn` | string | no | Start at this turn. |
 | `from_seq` | number | no | Start at this `seq`. |
+| `vocabulary` | `1` or `2` | no | Which event vocabulary to yield. `1`, the default, is the stream this page describes up to here. `2` is the [entity vocabulary](#vocabulary-2). |
 | `all_scope` | boolean | no | Reach threads of other workspaces. |
 | `signal` | AbortSignal | no | The consumer's own signal, not a call parameter. When it fires, the stream ends and a waiting `next()` resolves done. |
 
@@ -253,7 +254,79 @@ A stored `turn_ended` status is `success`, `error`, `canceled`, `interrupted` or
 
 ### Approvals and questions
 
-A runner is the background process that runs a thread's turns, so it has no human to ask. Every approval or question a built-in harness raises is answered by the thread's permission preset (`full-access`, `auto`, `accept-edits` or `read-only`) and logged as a `notice`, such as `declined command (read-only)`. [Tool calls](/protocol/tool-calls#permissions) has the table of answers.
+A runner is the background process that runs a thread's turns, so it has no human to ask. An approval or question a built-in harness raises is answered by the thread's permission preset (`full-access`, `auto`, `accept-edits` or `read-only`) and logged as a `notice`, such as `declined command (read-only)`. [Tool calls](/protocol/tool-calls#permissions) has the table of answers.
+
+An agent on the [ACP wire](/protocol/acp-wire) raises its permission requests and questions as `request` events of vocabulary 2, which a caller can answer with `request_answer`. [Requests](/protocol/requests) covers them.
+
+## Vocabulary 2
+
+The stream above has one event per answer text and two flat events per tool call. That is enough to wait for a turn and read its answer, and not enough to draw what an agent does: a tool call's diff, a terminal's output, a plan, a permission card. Vocabulary 2 is an event vocabulary that can. It is modeled on ACP v2, so an ACP agent's updates fold into it with nothing lost.
+
+A subscriber asks for it.
+
+```js
+for await (const ev of fap.events({ thread: "fix-date", from_turn: "t0002", until_idle: true, vocabulary: 2 })) {
+  console.log(ev.seq, ev.kind)
+}
+```
+
+The command line takes `--vocabulary 2` on `cli.ts watch <thread>`, and a link subscription takes `vocabulary` in its `subscribe` params. A value other than `1` or `2` is refused with `invalid_arguments`, `vocabulary must be one of 1, 2.`
+
+A subscriber that doesn't ask gets today's stream, byte for byte. The host writes both families to the log, so an older caller sees no change.
+
+### Entities, upserts and chunks
+
+A message, a tool call, a terminal, a plan, a compaction, a request and a child thread are entities. Each is keyed by its kind and its id, and the id field is named for the entity: `message_id`, `tool_call_id`, `terminal_id` and so on.
+
+An event is either an upsert or a chunk. An upsert carries some of the entity's fields: a field that's absent keeps its value, and a field that's present replaces it. A chunk appends to one growing field, such as a message's content or a terminal's output. An entity's first event fixes its place in the timeline, and later events change it in place.
+
+Field names are ACP's, written in snake case, and `_meta` is kept unchanged wherever the agent sent it.
+
+### Stored lines
+
+Each event of vocabulary 2 is a line of `events.ndjson` marked `v: 2`, with the same `seq`, `turn_id` and `at` as every other line.
+
+```json
+{ "seq": 9, "turn_id": "t0002", "at": "2026-01-01T10:00:02.000Z", "v": 2, "kind": "tool_call", "tool_call_id": "c1", "title": "bun test", "tool_kind": "execute", "status": "in_progress" }
+```
+
+A stream of vocabulary 2 yields these lines, and `turn_started`, `steered`, `turn_ended` and `idle` as before. It doesn't yield `assistant` and `tool`, whose content the new kinds carry.
+
+### Kinds
+
+| Kind | Entity id | Fields |
+|---|---|---|
+| `message` | `message_id` | `role`: `user`, `assistant`, `thought` or `system`; `content?`: a list of [content blocks](/protocol/content), which replaces; `name?` |
+| `message_chunk` | `message_id` | `role`; `content`: one block, appended |
+| `peer_message` | `message_id` | A message from or to another session: `sender?`, `recipient?`, `sender_message_id?`, `recipient_message_id?`, `content?` |
+| `peer_message_chunk` | `message_id` | `content`: one block, appended |
+| `tool_call` | `tool_call_id` | `name?`, `title?`, `tool_kind?`, `status?`, `content?`, `locations?`, `raw_input?`, `raw_output?`, `parent_tool_call_id?`, `capabilities?` |
+| `tool_call_chunk` | `tool_call_id` | `content`: one tool call content item, appended |
+| `terminal` | `terminal_id` | `command?`, `cwd?`, `output?`, `exit_status?`: `{ exit_code?, signal? }`, `size?`, `truncated?`, `capabilities?` |
+| `terminal_chunk` | `terminal_id` | `data`: base64 bytes, appended to the output |
+| `plan` | `plan_id` | `entries?` or `markdown?` and `path?`. Replaces the whole plan |
+| `plan_removed` | `plan_id` | none |
+| `state` | none | `state`: `running`, `idle`, `requires_action` or `unknown`; `stop_reason?`; `background?` |
+| `info` | none | The session's `title?`, `updated_at?` and other details |
+| `usage` | none | `input_tokens`, `output_tokens`, `thinking_tokens`, `cache_read_tokens`, `cache_write_tokens?`, `total_tokens`, `context_used?`, `context_size?`, `cost?`: `{ amount, currency }` |
+| `notice` | none | `severity`: `info`, `warning` or `error`; `title`; `description?` |
+| `config` | none | `options`: the whole current set of the agent's config options |
+| `commands` | none | `commands`: the whole current set of the agent's commands |
+| `compaction` | `compaction_id` | `status?`, `summary?`, `error?`, `tokens_before?`, `tokens_after?`, `trigger?`, `reason?` |
+| `compaction_chunk` | `compaction_id` | `content`: one block, appended to the summary |
+| `subagent` | `thread` | A child session: `title?`, `description?`, `state?` and its other details |
+| `request` | `request_id` | A permission request or question. See [Requests](/protocol/requests) |
+| `request_resolved` | `request_id` | How the request ended. See [Requests](/protocol/requests) |
+| `replay_complete` | none | The end of a replayed history |
+| `other` | none | `update`: an ACP update the host doesn't know, kept whole; or `event`: a stored kind of a newer host, kept whole |
+
+A tool call's `status` is `pending`, `in_progress`, `paused`, `completed`, `failed` or `cancelled`. Its `tool_kind` is ACP's: `read`, `edit`, `delete`, `move`, `search`, `execute`, `think`, `fetch`, `switch_mode` or `other`. Its `content` items are a block (`type: "content"`), a `diff`, a `terminal` (by `terminal_id`) or a reference to another session.
+
+A value starting with `_` in any enumerated field is an extension. A subscriber draws it generically and never mistakes it for a known value. A subscriber that meets a kind it doesn't know keeps it and passes it on.
+
+### Every thread gets vocabulary 2
+
+The host writes the new family for every harness, not only ACP agents. Answer text becomes `message_chunk`, thinking becomes a `message_chunk` with `role: "thought"`, a tool start and end become `tool_call` upserts, and usage and notices become `usage` and `notice`. An agent on the FAP wire therefore has a vocabulary 2 stream with no change of its own. Kinds an agent never reports, such as `plan` or `terminal`, simply don't appear.
 
 ### The cursor
 
@@ -292,6 +365,7 @@ On another machine, a subscription rides the pipe route as JSON-RPC 2.0, one obj
 | `params.from_turn` | string | no | The turn to start at. |
 | `params.replay` | boolean | no | Start from the first event. |
 | `params.until_idle` | boolean | no | End at `idle`. |
+| `params.vocabulary` | number | no | `1` or `2`, as on `events()`. |
 | `params.all_scope` | boolean | no | Reach other workspaces' threads. |
 | `params.selector` | string | no | `exact` or `bare`. It says whether the thread is named by its whole id. |
 
@@ -445,6 +519,7 @@ The agent wire is version 1, and the constant `FAP_VERSION` holds it.
 | Launch environment | `FAP_VERSION` | `1` |
 | Link `hello` request | `versions` | A non-empty list of positive integers, such as `[1]`. |
 | Link `hello` answer | `link` | `1` |
+| `events()`, `subscribe`, `watch` | `vocabulary` | `1`, the default, or `2` |
 
 The host ignores an agent frame whose `type` it doesn't know. It also reads only the fields listed above, so extra fields on a known agent frame are left alone, and a line that isn't JSON is ignored.
 
@@ -505,6 +580,6 @@ The failed `tool_end` counts toward the turn's `failures`. Check it with `thread
 
 ## Content
 
-Today every event carries plain text or JSON. Images, audio, resource links and embedded files aren't part of v1.
+Today's stream carries plain text or JSON. Events of vocabulary 2 carry [content blocks](/protocol/content): images, audio, resource links and embedded resources, wherever the agent reports them.
 
-<Note>Planned. An event vocabulary modeled on ACP v2: entities keyed by type and id, upserts where a missing field stays as it was and null deletes, and chunks that append. Requests (permission, question, sign-in) and hooks become events with an answer call. Agents declare a capability profile: text-only, structured or acp. A screen-scraping bridge must not invent entities it didn't see.</Note>
+Hooks, a dependency graph between threads and fleet-wide events stay outside this vocabulary.

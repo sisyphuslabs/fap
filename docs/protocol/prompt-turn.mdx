@@ -112,7 +112,8 @@ await fap.thread_send({ thread: "fix-date", message: "Also add a regression test
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `thread` | string | yes | Id, name, alias, or `<device>/<whole id>`. |
-| `message` | string | yes | The prompt of the turn, at most 32768 bytes. |
+| `message` | string | one of `message` and `content` | The prompt of the turn, at most 32768 bytes. |
+| `content` | list of blocks | one of `message` and `content` | The prompt as [content blocks](/protocol/content): text, images, audio, resource links and embedded resources, as the agent's surface takes them. The turn's message is the text of the blocks. |
 | `delivery` | `auto`, `steer`, `follow_up` | no | How the message joins the thread. Default `auto`. |
 | `expected_turn_id` | string | no | The running turn the message is for. Another turn refuses the send. |
 | `summary` | string | no | A short label the turn is shown with. |
@@ -361,6 +362,20 @@ When `response` is missing, the answer is the turn's `assistant` texts joined in
 A status the host doesn't know ends the turn as `error`, with the message `the agent ended the turn with status "<status>"`. A process that exits before it sends `turn_ended` also ends the turn as `error`. The response is then empty, and the message reads `the harness exited with code <n> before the turn settled`, followed by the process's stderr when it wrote any.
 
 An agent writes nothing more for a turn after its `turn_ended`, and nothing at all until the next `prompt`. A line that arrives late is taken as part of the next turn, and a second `turn_ended` ends that turn early with whatever it carries.
+
+### State and stop reasons
+
+A subscriber of [vocabulary 2](/protocol/events#vocabulary-2) also reads the thread's `state`: `running` while a turn works, `requires_action` while it waits on a [request](/protocol/requests), and `idle` when it's over. On ACP v1 and the FAP wire the host derives `state` from the prompt and its end. An ACP v2 agent reports it, and its turn ends at the `state` that says `idle`.
+
+The `idle` state carries `stop_reason`, and the turn's status follows from it.
+
+| `stop_reason` | Turn status |
+|---|---|
+| `end_turn` | `success` |
+| `cancelled` | `interrupted` |
+| `refusal`, `max_tokens`, `max_turn_requests` | `error`, with the stop reason in `harness_status` |
+
+A turn that ends `error` may carry `error_kind`, a word a program can act on. `auth_required` means the agent needs a sign-in, and `acp_version_changed` that an ACP agent answered another version than the thread's.
 
 ### Aborting a turn
 
