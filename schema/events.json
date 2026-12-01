@@ -677,6 +677,12 @@
             "type": "object"
           }
         },
+        "usage": {
+          "type": "object"
+        },
+        "error": {
+          "type": "object"
+        },
         "seq": {
           "type": "integer",
           "minimum": 1,

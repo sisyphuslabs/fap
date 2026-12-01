@@ -59,7 +59,7 @@ ACP has two versions, and both are in use. The host speaks both. A thread keeps 
 
 The spec's order decides which surface a create takes by default. The built-in agents list `acp-v1` first while ACP calls v2 a Preview.
 
-At each runner's start the host sends `initialize` in the pinned version's shape. If the agent answers with another version, the turn ends `error` with `error_kind: "acp_version_changed"`, since a thread can't change its version. An agent that answers `-32022` names the versions it supports, and the turn ends the same way.
+At each runner's start the host sends `initialize` in the pinned version's shape. If the agent answers with another version, the turn ends `error` with `error_kind: "acp_version_changed"`, since a thread can't change its version. An agent that answers `initialize` with `-32022`, because it serves none of the versions the host asks for, leaves that surface unusable: `harnesses()` shows it `available: false` with reason `probe_failed`.
 
 ## The probe
 
