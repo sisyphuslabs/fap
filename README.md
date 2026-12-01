@@ -134,7 +134,7 @@ See the [roadmap](docs/protocol/roadmap.mdx) for details.
 | Libraries | [TypeScript](docs/libraries/typescript.mdx) |
 | Examples | [Minimal agent](docs/examples/minimal-agent.mdx), [Spec files](docs/examples/spec-files.mdx), [Calling from code](docs/examples/calling-from-code.mdx), [Another machine](docs/examples/another-machine.mdx), [Link frames](docs/examples/link-frames.mdx) |
 
-New to FAP? Read the [Introduction](docs/get-started/introduction.mdx), then build the [minimal agent](docs/examples/minimal-agent.mdx). The machine-readable list of calls is in [`schema/ops.json`](schema/ops.json), and `npx mint dev` in `docs/` previews the site.
+New to FAP? Read the [Introduction](docs/get-started/introduction.mdx), then build the [minimal agent](docs/examples/minimal-agent.mdx). The machine-readable list of calls is in [`schema/ops.json`](schema/ops.json), the event stream of vocabulary 2 is in [`schema/events.json`](schema/events.json), and `npx mint dev` in `docs/` previews the site.
 
 ## Reference implementation
 

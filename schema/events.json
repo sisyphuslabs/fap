@@ -1,0 +1,1482 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FAP event stream, vocabulary 2",
+  "description": "One value of events({ vocabulary: 2 }): an entity line marked v: 2, a turn lifecycle line, or idle. Generated from the reference host by scripts/tools/render-events-schema.ts.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "message"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "user",
+            "assistant",
+            "thought",
+            "system"
+          ]
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "description": "A content block: text, image, audio, resource_link, resource or _-prefixed."
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "message_id",
+        "role",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "message_chunk"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "user",
+            "assistant",
+            "thought",
+            "system"
+          ]
+        },
+        "content": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "description": "A content block: text, image, audio, resource_link, resource or _-prefixed."
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "message_id",
+        "role",
+        "content",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "peer_message"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "sender": {
+          "type": "string"
+        },
+        "recipient": {
+          "type": "string"
+        },
+        "sender_message_id": {
+          "type": "string"
+        },
+        "recipient_message_id": {
+          "type": "string"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "description": "A content block: text, image, audio, resource_link, resource or _-prefixed."
+          }
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "message_id",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "peer_message_chunk"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "content": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "description": "A content block: text, image, audio, resource_link, resource or _-prefixed."
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "message_id",
+        "content",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tool_call"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "tool_call_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "tool_kind": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "in_progress",
+            "paused",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "description": "A tool call's content: content, diff, terminal, thread or _-prefixed."
+          }
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "raw_input": {},
+        "raw_output": {},
+        "parent_tool_call_id": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "tool_call_id",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tool_call_chunk"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "tool_call_id": {
+          "type": "string"
+        },
+        "content": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "description": "A tool call's content: content, diff, terminal, thread or _-prefixed."
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "tool_call_id",
+        "content",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "terminal"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "terminal_id": {
+          "type": "string"
+        },
+        "command": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "output": {
+          "type": "string"
+        },
+        "exit_status": {
+          "type": "object",
+          "properties": {
+            "exit_code": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "signal": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "size": {
+          "type": "object",
+          "properties": {
+            "cols": {
+              "type": "number"
+            },
+            "rows": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "cols",
+            "rows"
+          ],
+          "additionalProperties": false
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "terminal_id",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "terminal_chunk"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "terminal_id": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string",
+          "description": "Base64 bytes, appended to the terminal's output."
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "terminal_id",
+        "data",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "plan"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "plan_id": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "plan_meta": {
+          "type": "object"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "plan_id",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "plan_removed"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "plan_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "plan_id",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "state"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "state": {
+          "type": "string"
+        },
+        "stop_reason": {
+          "type": "string"
+        },
+        "background": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "state",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "info"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      }
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "usage"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "input_tokens": {
+          "type": "number"
+        },
+        "output_tokens": {
+          "type": "number"
+        },
+        "thinking_tokens": {
+          "type": "number"
+        },
+        "cache_read_tokens": {
+          "type": "number"
+        },
+        "cache_write_tokens": {
+          "type": "number"
+        },
+        "total_tokens": {
+          "type": "number"
+        },
+        "context_used": {
+          "type": "number"
+        },
+        "context_size": {
+          "type": "number"
+        },
+        "cost": {
+          "type": "object",
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "_meta": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "notice"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "severity",
+        "title",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "config"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "options",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "commands"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "commands",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "compaction"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "compaction_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "tokens_before": {
+          "type": "number"
+        },
+        "tokens_after": {
+          "type": "number"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "compaction_id",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "compaction_chunk"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "compaction_id": {
+          "type": "string"
+        },
+        "content": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "description": "A content block: text, image, audio, resource_link, resource or _-prefixed."
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "compaction_id",
+        "content",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "thread",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "subagent"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "thread": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      }
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "request"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "request_kind": {
+          "type": "string"
+        },
+        "approval_kind": {
+          "type": "string",
+          "enum": [
+            "command",
+            "file_change",
+            "permission",
+            "question",
+            "other"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "object"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "schema": {
+          "type": "object"
+        },
+        "url": {
+          "type": "string"
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "deadline": {
+          "type": "string"
+        },
+        "fallback": {
+          "type": "object"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "request_id",
+        "request_kind",
+        "title",
+        "blocking",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "request_resolved"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "answered",
+            "declined",
+            "cancelled",
+            "timed_out",
+            "auto"
+          ]
+        },
+        "answer": {},
+        "by": {
+          "type": "object"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "request_id",
+        "outcome",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "replay_complete"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "other"
+          ]
+        },
+        "_meta": {
+          "type": "object"
+        },
+        "update": {
+          "type": "object"
+        },
+        "event": {
+          "type": "object"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        },
+        "v": {
+          "const": 2
+        }
+      },
+      "required": [
+        "kind",
+        "seq",
+        "turn_id",
+        "at",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "turn_started"
+          ]
+        },
+        "model": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        }
+      },
+      "required": [
+        "kind",
+        "model",
+        "seq",
+        "turn_id",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "steered"
+          ]
+        },
+        "steer_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        }
+      },
+      "required": [
+        "kind",
+        "steer_id",
+        "seq",
+        "turn_id",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "turn_ended"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "success",
+            "error",
+            "canceled",
+            "interrupted",
+            "lost"
+          ]
+        },
+        "response": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line's place in the thread's log."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "The turn the line belongs to, such as t0001."
+        },
+        "at": {
+          "type": "string",
+          "description": "When the host stored it, as an ISO 8601 time."
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "response",
+        "seq",
+        "turn_id",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "idle"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
