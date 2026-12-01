@@ -153,6 +153,7 @@ A read whose answer was lost on the pipe route is sent once more on a fresh pipe
 | `schema_not_strict` | `invalid_arguments` | The `json_schema` breaks the rules of a harness that enforces strict structured output. `details.path` and `details.needs` say where and how. |
 | `steer_not_retractable` | `invalid_arguments` | `thread_retract` named a steer's slot, not a queued turn. |
 | `mcp_value_unknown` | `invalid_arguments` | `thread_send({ mcp_values })` named a server and value the thread's `mcp_servers` don't have. |
+| `secret_too_short_to_mask` | `invalid_arguments` | An MCP server's `env` or header value, or a whitespace-separated part of it, is shorter than 8 characters, so it couldn't be masked. `details` names its `server` and `name`. |
 | `shipment_invalid` | `invalid_arguments` | `install` got `shipped` without `bundle`, or a `shipped` that isn't a whole commit id. |
 | `model_required` | `invalid_arguments` | An `omo-compatible` thread was given no `model`, and omo's settings name no default provider and model. |
 | `surface_missing` | `driver_changed` | The driver no longer has the surface the thread was created on. |
