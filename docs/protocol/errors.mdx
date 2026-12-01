@@ -144,12 +144,15 @@ A read whose answer was lost on the pipe route is sent once more on a fresh pipe
 | `no_transport` | `unsupported` | Neither `hc` nor `ssh` is there to reach another machine. |
 | `steer_unsupported`, `fork_unsupported`, `preset_unsupported`, `reasoning_unsupported` | `unsupported` | The harness lacks the feature, preset or level. `details.supported` lists what it offers. |
 | `turn_scope_unsupported` | `unsupported` | `thread_set_reasoning` was called with `scope: "turn"`. |
+| `mcp_unsupported`, `add_dirs_unsupported`, `system_prompt_unsupported` | `unsupported` | The agent doesn't advertise that MCP transport, additional directories or that system prompt mode, or the create goes to another machine (MCP servers). |
+| `env_not_applied` | `unsupported` | A send would start a runner for a thread whose MCP servers have `env` or header values, without `mcp_values`. `details` names each missing `server/name`. |
 | `models_unlisted` | `unsupported` | No surface of the harness can list models. It takes any model name. |
 | `writes_unsupported`, `checks_unsupported`, `surface_unsupported`, `events_unsupported`, `retract_unsupported`, `tools_missing` | `unsupported` | The thread is an `omo` thread that runs through an omo session's thread tools, which have no writes, checks, surfaces, event stream or retract. `checks_unsupported` also refuses `checks` on a thread that runs through the account relay. `tools_missing` means the tools weren't passed to `connect({ tools })`. |
 | `env_not_shared`, `env_unsupported`, `env_in_arguments`, `env_in_session` | `unsupported` | A client made with `connect({ env })` met a thread, a machine or a call that can't keep its handed values private. |
 | `env_not_string` | `invalid_arguments` | `connect({ env })` holds a value that isn't a string. |
 | `schema_not_strict` | `invalid_arguments` | The `json_schema` breaks the rules of a harness that enforces strict structured output. `details.path` and `details.needs` say where and how. |
 | `steer_not_retractable` | `invalid_arguments` | `thread_retract` named a steer's slot, not a queued turn. |
+| `mcp_value_unknown` | `invalid_arguments` | `thread_send({ mcp_values })` named a server and value the thread's `mcp_servers` don't have. |
 | `shipment_invalid` | `invalid_arguments` | `install` got `shipped` without `bundle`, or a `shipped` that isn't a whole commit id. |
 | `model_required` | `invalid_arguments` | An `omo-compatible` thread was given no `model`, and omo's settings name no default provider and model. |
 | `surface_missing` | `driver_changed` | The driver no longer has the surface the thread was created on. |

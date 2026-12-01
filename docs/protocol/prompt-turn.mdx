@@ -118,6 +118,7 @@ await fap.thread_send({ thread: "fix-date", message: "Also add a regression test
 | `expected_turn_id` | string | no | The running turn the message is for. Another turn refuses the send. |
 | `summary` | string | no | A short label the turn is shown with. |
 | `idempotency_key` | string | no | A repeat with this key and the same arguments answers the first send's turn. |
+| `mcp_values` | list of objects | no | `[{ server, name, value }]`: the MCP server `env` and header values given at `thread_create`, for a runner this send starts. See [The ACP wire](/protocol/acp-wire#mcp-servers-additional-directories-and-a-system-prompt). |
 | `all_scope` | boolean | no | Reach every workspace's threads. |
 
 The call refuses any other field with `invalid_arguments`, since its schema allows no extra properties.

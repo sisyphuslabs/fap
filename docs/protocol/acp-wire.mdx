@@ -92,11 +92,11 @@ Each surface of the harness's row then carries the capabilities below and an `ac
 |---|---|---|
 | `loadSession`, `sessionCapabilities.resume` | `resume` | Continuing a conversation in a new runner |
 | `promptCapabilities.image`, `.audio`, `.embeddedContext` | `content`, listing `image`, `audio`, `resource` | Which [content blocks](/protocol/content) `thread_send` accepts |
-| `mcpCapabilities.http`, `.sse` (v2 adds `stdio`) | `mcp.http`, `mcp.sse`, `mcp.stdio` | Nothing yet: MCP servers on a create are planned |
+| `mcpCapabilities.http`, `.sse` (v2 adds `stdio`) | `mcp.http`, `mcp.sse`, `mcp.stdio` | `thread_create({ mcp_servers })` takes only the transports listed; every v1 agent takes stdio |
 | `sessionCapabilities.list`, `.delete` | `sessions.list`, `sessions.delete` | Listing and deleting the agent's own sessions, with [`sessions` and `session_delete`](/protocol/thread-setup#the-agents-own-sessions) |
 | `sessionCapabilities.close` | `close` | Sending `session/close` |
-| `sessionCapabilities.additionalDirectories` | `add_dirs` | Nothing yet: sending additional directories is planned |
-| `sessionCapabilities.systemPrompt` and its modes | `system_prompt` | Nothing yet: a system prompt on a create is planned |
+| `sessionCapabilities.additionalDirectories` | `add_dirs` | Every session open sends the thread's `add_dirs` as `additionalDirectories`; without it `add_dirs` is refused |
+| `sessionCapabilities.systemPrompt` and its modes | `system_prompt` | Every session open sends the thread's `system_prompt` as `systemPrompt`, in a mode the agent lists |
 | `auth`, `auth.logout` | `account`, `account.logout` | Signing in and out, with [`account_login` and `account_logout`](/protocol/thread-setup#signing-in) |
 | Unstable `fork`, `options`, `status`, `title`, `auth.status` | `fork`, `models`, `recover`, `rename`, `account.status` | The matching call: `fork_from`, `models`, recovery after a runner died, `thread_rename`, and `harnesses({ account: true })` |
 
@@ -131,9 +131,14 @@ File and terminal methods exist on ACP v1 only. On `acp-v2` the host declares el
 
 ## MCP servers, additional directories and a system prompt
 
-<Note>Planned. None of this section is built yet. Today the host opens every session with `cwd` and an empty MCP server list, and reads the matching capabilities without acting on them.</Note>
+A thread's MCP servers, additional directories and system prompt are set at `thread_create` and sent in every session open: `session/new`, `session/load`, `session/resume` and `session/fork`.
 
-`thread_create({ mcp_servers })` will give the agent MCP servers: stdio, HTTP and SSE entries. A transport the agent did not advertise under `mcp` will be refused with `unsupported`. The servers will be stored with the thread, because ACP asks for them again on every resume, and their `env` and `headers` kept the way handed values are kept and masked in every event and answer. `session/new` will carry them with the thread's `add_dirs` and `system_prompt` where the agent advertises `additionalDirectories` and `systemPrompt`, and `session/resume` will carry the MCP servers again.
+- **MCP servers.** `mcp_servers` lists stdio servers (`{ type?: "stdio", name, command, args?, env? }`) and HTTP or SSE servers (`{ type: "http" | "sse", name, url, headers? }`); each `env` and `headers` entry is `{ name, value }`. A transport the agent did not advertise under `mcp` is refused with `unsupported`, reason `mcp_unsupported`. A stdio `command` must be an absolute path, and two servers may not share a `name` (`invalid_arguments`).
+- **Their values are secrets.** Every `env` and header value is taken out of the arguments before anything reads them. It is handed to the runner and never written to disk: the thread's record holds a placeholder in its place. It never enters the runner's environment, so no child, check or terminal the agent asks the host to run sees it. It is masked in every event, result and error, and so is each whitespace-separated part of 8 characters or more, such as the token of `Bearer <token>`.
+- **A later runner needs them again.** A runner holds the values only while it works the thread. A `thread_send` that starts a new runner hands them again as `mcp_values: [{ server, name, value }]`, or it is refused with `unsupported`, reason `env_not_applied`, naming each missing `server/name`, before anything is queued. A value naming no server pair of the thread is `invalid_arguments`, reason `mcp_value_unknown`.
+- **Additional directories.** `add_dirs` join the thread's folders, each resolved through its symlinks as `fs` and `terminal` requests are, and every session open tells the agent those folders less `cwd` as `additionalDirectories`. A surface that cannot send them refuses `add_dirs` with `unsupported`, reason `add_dirs_unsupported`.
+- **System prompt.** `system_prompt` is a text, or `{ text, mode? }` with `mode` `append` (the default) or `override`, sent as ACP's `systemPrompt`. A mode the agent does not list is refused with `unsupported`, reason `system_prompt_unsupported`.
+- **Forks and other machines.** A fork (`fork_from`) opens its copy with its own `mcp_servers`, `system_prompt` and `add_dirs` and inherits none of the source's. A create on another machine, or through a caller's thread tools, doesn't take MCP servers (`unsupported`, reason `mcp_unsupported`).
 
 ## Prompts and stop reasons
 
