@@ -78,7 +78,7 @@ This is the row of an agent attached with a spec file, which has one surface, `d
 | `harnesses[].route` | `local`, `reach` or `relay` | yes | How the agent is reached: on this machine, on another machine, or through omo's account relay. |
 | `harnesses[].surfaces` | list of objects | no | Ways of running it, in the order a create tries them: `{ id, label, available, reason?, next_action?, capabilities, binary?, version? }`. Absent from a machine on an older host version. |
 | `harnesses[].account` | object | no | With `account: true`, `{ signed_in, kind?, detail? }`. Absent when it can't tell. |
-| `harnesses[].surfaces[].acp` | object | no | For an agent on the [ACP wire](/protocol/acp-wire#the-probe): `{ agent: { name, version }, version, auth_methods: [{ id, name }] }`, read from the agent's `initialize` answer. |
+| `harnesses[].surfaces[].acp` | object | no | For an agent on the [ACP wire](/protocol/acp-wire#the-probe): `{ version, surface_version, agent?: { name, version }, granted, auth_methods: [{ id, name, type? }], initialize }`, read from the agent's `initialize` answer, which `initialize` keeps whole. |
 | `harnesses[].surfaces[].capabilities` | object | yes | Beside the keys above, an ACP surface carries what the agent advertised: `content` (the block types it takes), `mcp` (the server transports), `sessions` (`list`, `delete`), `close`, `add_dirs`, `system_prompt`, `account` (`logout`, `status`) and `rename`. A call that needs one the surface lacks answers `unsupported`. |
 | `rejected` | list of objects | yes | Driver files that failed to load, each `{ path, reason }`. |
 | `reach_error` | string | no | Why another machine's list couldn't be read. |
