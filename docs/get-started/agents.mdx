@@ -18,7 +18,8 @@ An agent attaches to the host in one of three ways.
 | `claude` | Claude Code | The Claude Agent SDK, then print mode with one process per turn, then Claude Code in a terminal |
 | `codex` | OpenAI Codex CLI | An app server already running on the machine, then an app server the host starts, then `codex exec`, then Codex in a terminal |
 | `agy` | Antigravity CLI | Headless print mode, one process per turn |
-| `agy-acp` | Antigravity CLI over ACP | `agy acp`, the CLI's Agent Client Protocol server |
+| `agy-acp` | Antigravity CLI over ACP | `agy acp`, the CLI's Agent Client Protocol server, on the generic [ACP wire](/protocol/acp-wire), ACP v1 only |
+| `claude-acp` | Claude Code over ACP | The Claude Code ACP adapter (`claude-agent-acp`) on the generic ACP wire, ACP v1 and v2. The adapter isn't installed by the host; it must be on the machine's `PATH` |
 | `omp` | oh-my-pi | Its line RPC mode, `omp --mode rpc` |
 | `omo` | omo, the Sisyphus Labs coding agent | An omo session on any device of your omo account, reached through the account relay |
 | `omo-compatible` | omo, senpi or pi | A local process that speaks the RPC wire those three share |
