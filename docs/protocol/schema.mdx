@@ -68,7 +68,7 @@ A few words in the descriptions need a gloss. A harness is an agent as the host 
 
 omo-harness is the reference host, but any program can be a FAP host. This section says which parts a second host has to implement and which it may leave out. A caller learns what a host offers from the `ops` list its `hello` answers and from each harness's `capabilities` in `harnesses()`, so a host that leaves something out says so there and never fails silently.
 
-The reference host also lists `lane_send`, `lane_accept` and `lane_report` in its `ops`: they coordinate agents within omo-harness and are not part of FAP, so this page doesn't describe them ([fap#9](https://github.com/sisyphuslabs/fap/issues/9)).
+The reference host also lists `lane_send`, `lane_accept`, `lane_report`, `lane_keep`, `lane_clean`, `lane_env_check`, `lane_versions` and `writes_handoff` in its `ops`: they coordinate agents within omo-harness and are not part of FAP, so this page doesn't describe them ([fap#9](https://github.com/sisyphuslabs/fap/issues/9)).
 
 | Part | A host must | A host may leave it out by |
 |---|---|---|
