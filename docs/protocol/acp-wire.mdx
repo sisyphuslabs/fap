@@ -139,7 +139,7 @@ On v1 the prompt's reply ends the turn.
 | `cancelled` | `interrupted` | `cancelled` |
 | `refusal`, `max_tokens`, `max_turn_requests` | `error` | the stop reason |
 
-A `usage` object in the reply is read when present. On v2 the reply only accepts the prompt, and the turn ends at the `state_update` that reports `idle`; its stop reason and usage map the same way. A v2 prompt carries the idempotency key `<session>:<turn>`, so a prompt resent after a lost reply runs once, and a runner that died is recovered by asking `session/status`.
+A `usage` object in the reply is read when present. On v2 the reply only accepts the prompt. Once the reply is in, the turn ends at the first `state_update` reporting `idle` after a `running` or `requires_action` since the prompt; its stop reason maps the same way, and its usage and error become the turn's. A v2 prompt carries the idempotency key `<session>:<turn>`; the host never resends a prompt. When a runner dies mid-turn, the next one asks `session/status` and collects the turn only when the dead runner's record shows the agent accepted the prompt; otherwise the turn ends `lost`.
 
 ## Updates
 
