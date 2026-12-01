@@ -303,6 +303,122 @@
               }
             },
             "description": "The client creating the thread: what it can draw is declared to the agent."
+          },
+          "mcp_servers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "stdio",
+                    "http",
+                    "sse"
+                  ],
+                  "description": "Default: stdio."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "command": {
+                  "type": "string",
+                  "description": "stdio: an absolute path."
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "env": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "object"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "value"
+                    ]
+                  },
+                  "description": "stdio: its environment: each value is kept as a handed value, never stored, and masked."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "http and sse."
+                },
+                "headers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "object"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "value"
+                    ]
+                  },
+                  "description": "http and sse: its headers: each value is kept as a handed value, never stored, and masked."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "description": "MCP servers the agent connects to, each on a transport the agent advertises; sent at every session open."
+          },
+          "system_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "append",
+                      "override"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            ],
+            "description": "Instructions the agent combines with its own: append (the default) or override, as it advertises."
           }
         },
         "required": [],
@@ -358,6 +474,28 @@
           "idempotency_key": {
             "type": "string",
             "description": "A repeat with this key answers the first."
+          },
+          "mcp_values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "server": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "server",
+                "name"
+              ]
+            },
+            "description": "The MCP server env and header values given at thread_create, for a runner this send starts."
           }
         },
         "required": [
