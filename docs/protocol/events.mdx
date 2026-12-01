@@ -306,11 +306,11 @@ A stream of vocabulary 2 yields these lines, and `turn_started`, `steered`, `tur
 | `tool_call_chunk` | `tool_call_id` | `content`: one tool call content item, appended |
 | `terminal` | `terminal_id` | `command?`, `cwd?`, `output?`, `exit_status?`: `{ exit_code?, signal? }`, `size?`, `truncated?`, `capabilities?` |
 | `terminal_chunk` | `terminal_id` | `data`: base64 bytes, appended to the output |
-| `plan` | `plan_id` | `entries?` or `markdown?` and `path?`. Replaces the whole plan |
+| `plan` | `plan_id` | `entries?` or `markdown?` and `path?`, and `plan_meta?`, the plan object's own `_meta` when the agent's update carries one beside it. Replaces the whole plan |
 | `plan_removed` | `plan_id` | none |
 | `state` | none | `state`: `running`, `idle`, `requires_action` or `unknown`; `stop_reason?`; `background?` |
 | `info` | none | The session's `title?`, `updated_at?` and other details |
-| `usage` | none | `input_tokens`, `output_tokens`, `thinking_tokens`, `cache_read_tokens`, `cache_write_tokens?`, `total_tokens`, `context_used?`, `context_size?`, `cost?`: `{ amount, currency }` |
+| `usage` | none | `input_tokens`, `output_tokens`, `thinking_tokens`, `cache_read_tokens`, `cache_write_tokens?`, `total_tokens`, `context_used?`, `context_size?`, `cost?`: `{ amount, currency, _meta? }` |
 | `notice` | none | `severity`: `info`, `warning` or `error`; `title`; `description?` |
 | `config` | none | `options`: the whole current set of the agent's config options |
 | `commands` | none | `commands`: the whole current set of the agent's commands |
