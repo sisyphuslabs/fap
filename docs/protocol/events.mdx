@@ -274,6 +274,8 @@ The command line takes `--vocabulary 2` on `cli.ts watch <thread>`, and a link s
 
 A subscriber that doesn't ask gets today's stream, byte for byte. The host writes both families to the log, so an older caller sees no change.
 
+A host says which vocabularies it serves in its link `hello` reply, as `vocabularies: [1, 2]`. A host that leaves the field out serves vocabulary 1 alone, and a caller asks it for nothing else.
+
 ### Entities, upserts and chunks
 
 A message, a tool call, a terminal, a plan, a compaction, a request and a child thread are entities. Each is keyed by its kind and its id, and the id field is named for the entity: `message_id`, `tool_call_id`, `terminal_id` and so on.

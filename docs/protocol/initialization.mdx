@@ -140,7 +140,7 @@ The reply's `result` is the `hello` call's answer without `kind`.
 ```json
 { "jsonrpc": "2.0", "id": 1, "result": {
   "link": 1, "ops": ["thread_create", "thread_send", "..."], "access": "full",
-  "preset_ceiling": "full-access", "host_id": "...", "skill_head": "..." } }
+  "preset_ceiling": "full-access", "host_id": "...", "vocabularies": [1, 2], "skill_head": "..." } }
 ```
 
 | Field | Type | Required | Meaning |
@@ -152,6 +152,7 @@ The reply's `result` is the `hello` call's answer without `kind`.
 | `result.access` | string | yes | the host's access ceiling: `read`, `operate` or `full` |
 | `result.preset_ceiling` | string | yes | the most permissive preset a thread there may run with |
 | `result.host_id` | string | no | the id kept in `<state_dir>/host.json`; absent from an older host that predates it |
+| `result.vocabularies` | list of numbers | no | the [event vocabularies](/protocol/events#vocabulary-2) its `events` serves, such as `[1, 2]`; absent from a host that serves only vocabulary 1 |
 | `result.skill_head` | string | no | the commit the host's omo-harness checkout is at |
 
 The `Hello` type is in [link.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/link.ts), and the op list comes from [catalog.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/ops/catalog.ts).

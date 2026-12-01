@@ -53,7 +53,7 @@ const created = await fap.thread_create({
 
 ```json
 { "seq": 7, "turn_id": "t0001", "at": "2026-01-01T10:00:00.000Z", "v": 2, "kind": "request",
-  "request_id": "r1", "request_kind": "permission", "title": "Run bun test",
+  "request_id": "r1", "request_kind": "permission", "approval_kind": "command", "title": "Run bun test",
   "subject": { "type": "command", "command": "bun test", "cwd": "/work" },
   "options": [
     { "option_id": "allow", "name": "Allow once", "option_kind": "allow_once" },
@@ -66,6 +66,7 @@ const created = await fap.thread_create({
 |---|---|---|---|
 | `request_id` | string | yes | The request's id within the thread. |
 | `request_kind` | string | yes | `permission` or `elicitation`. A `_`-prefixed value is an extension. |
+| `approval_kind` | string | no | For a permission: the kind the approval table decides it by, `command`, `file_change`, `permission`, `question` or `other`. |
 | `title` | string | yes | One line a person can read. |
 | `description` | string | no | More detail. |
 | `subject` | object | no | What is being decided. `type` is `tool_call` (with the tool call), `command` (with `command`, `cwd`, and the ids it belongs to) or `patch` (with a `diff`). |
