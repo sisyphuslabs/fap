@@ -409,7 +409,7 @@ await fap.thread_config_set({ thread: "fix-date", config_id: "mode", value: "pla
 | `config_id` | string | yes, on set | An option id from the snapshot. |
 | `value` | string or boolean | yes, on set | A value the option takes. |
 
-Both answer `{ thread, options, pending }`: `options` is the snapshot, `[{ id, name, category?, type, current_value, options? }]`, with a value set and not yet applied shown as its `current_value`, and `pending` holds the values set, by option id. A thread whose agent has reported no options yet is refused with `unsupported`, reason `config_unknown`: send a turn first. A value is checked against the snapshot, stored, and applied from the next turn, as a model change is. If the agent then refuses it, the turn says so in a `notice` and a `config` event carries the real state. `thread_config_get` is a `read` call and `thread_config_set` an `operate` one.
+Both answer `{ thread, options, pending }`. `options` is the snapshot as the agent last reported it, `[{ id, name, category?, type, current_value, options? }]`, so `current_value` is what the agent holds. `pending` holds the values set and not yet applied, by option id. A thread whose agent has reported no options yet is refused with `unsupported`, reason `config_unknown`: send a turn first. A value is checked against the snapshot, stored, and applied from the next turn, as a model change is. Setting a value the agent already holds clears that option from `pending`. If the agent refuses a value, it stays in `pending` and is tried again on each later turn, each time with a `notice`, until it is set anew. `thread_config_get` is a `read` call and `thread_config_set` an `operate` one.
 
 ## The agent's own sessions
 
