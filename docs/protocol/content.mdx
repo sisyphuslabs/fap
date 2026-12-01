@@ -11,13 +11,13 @@ A message is more than text when the agent can read more than text. FAP carries 
 |---|---|---|
 | `text` | `text`, `annotations?` | Nothing |
 | `resource_link` | `uri`, `name`, `mime_type?`, `size?`, `title?`, `description?`, `annotations?` | Nothing |
-| `image` | `data` (base64), `mime_type`, `uri?`, `annotations?` | `content.image` |
-| `audio` | `data` (base64), `mime_type`, `annotations?` | `content.audio` |
-| `resource` | `resource`: `{ uri, mime_type?, text }` or `{ uri, mime_type?, blob }` | `content.resource` |
+| `image` | `data` (base64), `mime_type`, `uri?`, `annotations?` | `content` lists `image` |
+| `audio` | `data` (base64), `mime_type`, `annotations?` | `content` lists `audio` |
+| `resource` | `resource`: `{ uri, mime_type?, text }` or `{ uri, mime_type?, blob }`, `annotations?` | `content` lists `resource` |
 
 `annotations` is `{ audience?, priority?, last_modified? }`. Field names are ACP's, written in snake case, and `_meta` on a block is kept unchanged.
 
-A block whose `type` the host doesn't know is carried as opaque JSON where the agent's surface takes it, and refused with `unsupported` where it doesn't.
+A block whose `type` the host doesn't know is kept whole. Like any block other than text and a resource link, it is sent only where the surface's `content` lists its type.
 
 ## Sending blocks
 
@@ -33,25 +33,28 @@ await fap.thread_send({
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| `message` | string | one of the two | Text only, as before. |
+| `message` | string | one of the two | Text only, as before, at most 32768 bytes. |
 | `content` | list of blocks | one of the two | The message as blocks. |
 
-`thread_create` takes `content` beside `prompt` the same way. When a call carries `content`, the turn's message is the text of its blocks, so an agent that reads only text still gets the words.
+A call carries `message` or `content`, never both. `thread_create` takes `content` instead of `prompt` the same way.
+
+An agent that reads only text still gets the words. For it, the turn's message is the text of the text blocks and the URIs of the resource links, joined by blank lines.
 
 ## Capabilities
 
-`harnesses()` lists, for each surface, which blocks the agent takes under `content`. Text and resource links are always taken. For an agent on the [ACP wire](/protocol/acp-wire) the list comes from the agent's own `promptCapabilities`.
+`harnesses()` lists, for each surface, which block types the agent takes beyond text and resource links, in `capabilities.content`. Text and resource links are always taken. For an agent on the [ACP wire](/protocol/acp-wire) the list comes from the agent's own `promptCapabilities`.
 
-A block the surface doesn't take is refused at the call with `unsupported`, before anything reaches the agent. `details` names the block type and the `supported` list. The host never drops a block silently.
+A block the surface doesn't take is refused at the call with `unsupported`, before anything reaches the agent. `details.kind` is `content` and `details.reason` is `content_unsupported`. The host never drops a block silently.
 
 ## Size limits
 
 | Limit | Value |
 |---|---|
-| One block, decoded | 5 MB |
-| One message, all blocks decoded | 20 MB |
+| One block, decoded | 5 MiB |
+| One message, all blocks decoded | 20 MiB |
+| A `message` string | 32768 bytes, as before |
 
-Over either limit the call answers `message_too_large`. Put the file on the agent's machine and send a `resource_link` to it instead.
+Over a limit the call answers `message_too_large`, and `details` gives the block's `index`, its `bytes` and the `limit`. Put the file on the agent's machine and send a `resource_link` to it instead.
 
 ## Blocks in events
 
@@ -61,6 +64,6 @@ Events of vocabulary 2 carry blocks where ACP does: a `message` holds a `content
 
 | Code | When | What to do |
 |---|---|---|
-| `unsupported` | A block type the surface doesn't take. `details` names it and lists `supported`. | Send a block the surface takes, or a `resource_link`. |
-| `message_too_large` | A block over 5 MB, or a message over 20 MB. | Send a `resource_link` to a file on that machine. |
-| `invalid_arguments` | A block is malformed, or both `message` and `content` are missing. | Fix the block. |
+| `unsupported` | A block type the surface doesn't take. `details.reason` is `content_unsupported`. | Send a block the surface takes, or a `resource_link`. |
+| `message_too_large` | A block over 5 MiB, or a message's blocks over 20 MiB. | Send a `resource_link` to a file on that machine. |
+| `invalid_arguments` | A block is malformed, or a call carries both `message` and `content`, or neither. | Send one of the two. |

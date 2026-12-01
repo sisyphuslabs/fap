@@ -113,7 +113,7 @@ await fap.thread_send({ thread: "fix-date", message: "Also add a regression test
 |---|---|---|---|
 | `thread` | string | yes | Id, name, alias, or `<device>/<whole id>`. |
 | `message` | string | one of `message` and `content` | The prompt of the turn, at most 32768 bytes. |
-| `content` | list of blocks | one of `message` and `content` | The prompt as [content blocks](/protocol/content): text, images, audio, resource links and embedded resources, as the agent's surface takes them. The turn's message is the text of the blocks. |
+| `content` | list of blocks | one of `message` and `content` | The prompt as [content blocks](/protocol/content): text, images, audio, resource links and embedded resources, as the agent's surface takes them. Never sent together with `message`. |
 | `delivery` | `auto`, `steer`, `follow_up` | no | How the message joins the thread. Default `auto`. |
 | `expected_turn_id` | string | no | The running turn the message is for. Another turn refuses the send. |
 | `summary` | string | no | A short label the turn is shown with. |

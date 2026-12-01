@@ -123,7 +123,7 @@ File and terminal methods exist on ACP v1 only. On `acp-v2` the host declares el
 
 ## Prompts and stop reasons
 
-`session/prompt` carries the turn's [content blocks](/protocol/content). Text and resource links are always accepted. An image, audio or embedded resource the agent did not advertise is refused at `thread_send` with `unsupported`, before anything is sent.
+`session/prompt` carries the turn's [content blocks](/protocol/content). Text and resource links are always accepted. An image, audio or embedded resource the agent did not advertise is refused at `thread_send` with `unsupported` and reason `content_unsupported`, before anything is sent.
 
 On v1 the prompt's reply ends the turn.
 
