@@ -129,9 +129,11 @@ File and terminal methods exist on ACP v1 only. On `acp-v2` the host declares el
 | The agent advertises neither | A fresh session in each runner. The surface says `resume: false` |
 | The runner stops | `session/close` when advertised (always on v2), then stdin is closed |
 
-## MCP servers
+## MCP servers, additional directories and a system prompt
 
-<Note>Planned. Giving an ACP agent MCP servers, additional directories and a system prompt on a create. Today the host opens every session with `cwd` and an empty MCP server list, and reads the matching capabilities without acting on them.</Note>
+<Note>Planned. None of this section is built yet. Today the host opens every session with `cwd` and an empty MCP server list, and reads the matching capabilities without acting on them.</Note>
+
+`thread_create({ mcp_servers })` will give the agent MCP servers: stdio, HTTP and SSE entries. A transport the agent did not advertise under `mcp` will be refused with `unsupported`. The servers will be stored with the thread, because ACP asks for them again on every resume, and their `env` and `headers` kept the way handed values are kept and masked in every event and answer. `session/new` will carry them with the thread's `add_dirs` and `system_prompt` where the agent advertises `additionalDirectories` and `systemPrompt`, and `session/resume` will carry the MCP servers again.
 
 ## Prompts and stop reasons
 
