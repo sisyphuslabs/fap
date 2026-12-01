@@ -305,6 +305,9 @@
           ],
           "description": "One of the known statuses, or one the agent added, _-prefixed."
         },
+        "agent_status": {
+          "type": "string"
+        },
         "content": {
           "type": "array",
           "items": {

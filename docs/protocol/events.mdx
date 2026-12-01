@@ -326,7 +326,7 @@ A tool call's `status` is `pending`, `in_progress`, `paused`, `completed`, `fail
 
 A value starting with `_` in any enumerated field is an extension. A subscriber draws it generically and never mistakes it for a known value. A subscriber that meets a kind it doesn't know keeps it and passes it on.
 
-The reference host writes no kinds beyond this table, and no `_`-prefixed values except in a tool call's `status`: a status outside the six known ones is kept as an extension status: one the agent sent without `_` gets `_` in front (`queued` becomes `_queued`), and one it already prefixed passes unchanged. What an agent sends that the host doesn't know arrives inside an `other` event. [`schema/events.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/events.json) is generated from the reference host and lists exactly what it writes, so it is closed where this page leaves room for other hosts.
+The reference host writes no kinds beyond this table, and no `_`-prefixed values except in a tool call's `status`: a status outside the six known ones is kept as an extension status: one the agent sent without `_` gets `_` in front (`queued` becomes `_queued`), and one it already prefixed passes unchanged. The tool call then also carries `agent_status`, the status exactly as the agent spelled it. What an agent sends that the host doesn't know arrives inside an `other` event. [`schema/events.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/events.json) is generated from the reference host and lists exactly what it writes, so it is closed where this page leaves room for other hosts.
 
 ### Every thread gets vocabulary 2
 

@@ -93,6 +93,7 @@ A subscriber that asks for `vocabulary: 2` reads a tool call as one entity inste
 | `title` | string | A line a person can read. |
 | `tool_kind` | string | `read`, `edit`, `delete`, `move`, `search`, `execute`, `think`, `fetch`, `switch_mode` or `other`. |
 | `status` | string | `pending`, `in_progress`, `paused`, `completed`, `failed` or `cancelled`. Any other status the agent sends is kept `_`-prefixed: `queued` becomes `_queued`, and `_queued` stays as it is. |
+| `agent_status` | string | Present when `status` is one of the agent's own: its exact spelling. |
 | `content` | list | Text blocks, diffs, terminals by `terminal_id`, or a reference to another session. Replaces the list. |
 | `locations` | list | `{ path, line? }` the call touches. |
 | `raw_input`, `raw_output` | any JSON | The tool's input and output as the agent sent them. |
