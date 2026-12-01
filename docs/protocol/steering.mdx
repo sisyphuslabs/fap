@@ -90,13 +90,13 @@ A settled steer answers the usual local receipt. Here the steer went into the ru
 ```json
 {
   "kind": "ok",
-  "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6",
+  "thread": "00000000-0000-7000-8000-0000000000c1",
   "turn_id": "t0002",
   "delivery": "steer",
   "result_path": "<state_dir>/threads/<id>/turns/t0002/result.json",
   "events_path": "<state_dir>/threads/<id>/events.ndjson",
   "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch <id> --from t0002",
-  "address": "<machine>/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6"
+  "address": "<machine>/00000000-0000-7000-8000-0000000000c1"
 }
 ```
 
@@ -116,8 +116,8 @@ A device thread's receipt has `device`, `remote_result_path` and `remote_events_
 The pending and failed answers look like this.
 
 ```json
-{ "kind": "ok", "address": "<machine>/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "delivery": "steer", "status": "pending", "receipt_path": "<path>" }
-{ "kind": "ok", "address": "<machine>/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "delivery": "steer", "status": "failed", "reason": "<why>", "receipt_path": "<path>" }
+{ "kind": "ok", "address": "<machine>/00000000-0000-7000-8000-0000000000c1", "thread": "00000000-0000-7000-8000-0000000000c1", "delivery": "steer", "status": "pending", "receipt_path": "<path>" }
+{ "kind": "ok", "address": "<machine>/00000000-0000-7000-8000-0000000000c1", "thread": "00000000-0000-7000-8000-0000000000c1", "delivery": "steer", "status": "failed", "reason": "<why>", "receipt_path": "<path>" }
 ```
 
 | Field | Type | Required | Meaning |
@@ -230,7 +230,7 @@ The host accepts `success`, `error`, `canceled` and `interrupted`. Any other sta
 | `all_scope` | boolean | no | Reach every workspace's threads. |
 
 ```json
-{ "kind": "ok", "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "interrupted": true, "turn_id": "t0002", "status": "interrupted" }
+{ "kind": "ok", "thread": "00000000-0000-7000-8000-0000000000c1", "interrupted": true, "turn_id": "t0002", "status": "interrupted" }
 ```
 
 | Field | Type | Required | Meaning |
@@ -287,7 +287,7 @@ sequenceDiagram
 | `all_scope` | boolean | no | Reach every workspace's threads. |
 
 ```json
-{ "kind": "ok", "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "turn_id": "t0003", "retracted": true, "reason": "retracted", "status": "canceled" }
+{ "kind": "ok", "thread": "00000000-0000-7000-8000-0000000000c1", "turn_id": "t0003", "retracted": true, "reason": "retracted", "status": "canceled" }
 ```
 
 | Field | Type | Required | Meaning |

@@ -128,7 +128,7 @@ Every frame is written with its keys in one fixed order. So if you read a frame 
 The answer is the `hello` call's answer without `kind`.
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"link":1,"ops":["thread_create","thread_send","thread_read"],"access":"full","preset_ceiling":"full-access","host_id":"3f1c2a9e-7b44-4d0e-9a51-2c8e6f0b1d77","skill_head":"719e952"}}
+{"jsonrpc":"2.0","id":1,"result":{"link":1,"ops":["thread_create","thread_send","thread_read"],"access":"full","preset_ceiling":"full-access","host_id":"00000000-0000-4000-8000-000000000002","skill_head":"719e952"}}
 ```
 
 | Field | Type | Required | Meaning |
@@ -168,7 +168,7 @@ On the host every call builds its own settings from these values, and nothing wr
 The answer is the call's own result, either shape. It's what the far host answers for a thread of its own, so the thread view and the receipt are in their local form, cut short here. The SDK on the calling side turns it into the device answer that [Thread setup](/protocol/thread-setup#thread_create-response) describes.
 
 ```json
-{"jsonrpc":"2.0","id":2,"result":{"kind":"ok","thread":{"thread":"01a227d1-86a9-74fa-bb85-65d3b4ee1ed6","name":"codex-b4ee1ed6","status":"running"},"prompt":{"turn_id":"t0001","delivery":"new_turn"}}}
+{"jsonrpc":"2.0","id":2,"result":{"kind":"ok","thread":{"thread":"00000000-0000-7000-8000-0000000000c1","name":"codex-000000c1","status":"running"},"prompt":{"turn_id":"t0001","delivery":"new_turn"}}}
 ```
 
 ```json
@@ -205,7 +205,7 @@ An error reply is used only for two cases, set by `ERROR_REPLY` in [frames.ts](h
 ### subscribe request and reply
 
 ```json
-{"jsonrpc":"2.0","id":4,"method":"subscribe","params":{"thread":"01a227d1-86a9-74fa-bb85-65d3b4ee1ed6","from_seq":5,"until_idle":true,"selector":"exact"}}
+{"jsonrpc":"2.0","id":4,"method":"subscribe","params":{"thread":"00000000-0000-7000-8000-0000000000c1","from_seq":5,"until_idle":true,"selector":"exact"}}
 ```
 
 ```json
@@ -525,7 +525,7 @@ The caller opens the pipe and writes `hello`, then the call.
 
 ```text
 {"jsonrpc":"2.0","id":1,"method":"hello","params":{"versions":[1]}}
-{"jsonrpc":"2.0","id":2,"method":"call","params":{"op":"thread_create","params":{"harness":"codex","prompt":"Run the full suite","name":"codex-5e1f0c2a","idempotency_key":"01a227d1-7c10-7b02-9d5e-3a4b5e1f0c2a","origin":{...}},"env_given":false,"selector":"bare"}}
+{"jsonrpc":"2.0","id":2,"method":"call","params":{"op":"thread_create","params":{"harness":"codex","prompt":"Run the full suite","name":"codex-000000c2","idempotency_key":"00000000-0000-7000-8000-0000000000c2","origin":{...}},"env_given":false,"selector":"bare"}}
 ```
 
 The SDK adds three parameters to a create for another machine: an `idempotency_key` when you passed none, a `name` built from that key, and `origin`, which says who is creating the thread and is cut to `{...}` here.
@@ -533,14 +533,14 @@ The SDK adds three parameters to a create for another machine: an `idempotency_k
 The host answers each by id. The thread view and the receipt are cut short.
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"link":1,"ops":["thread_create","thread_read"],"access":"full","preset_ceiling":"full-access","host_id":"3f1c2a9e-7b44-4d0e-9a51-2c8e6f0b1d77"}}
-{"jsonrpc":"2.0","id":2,"result":{"kind":"ok","thread":{"thread":"01a227d1-86a9-74fa-bb85-65d3b4ee1ed6","name":"codex-5e1f0c2a","status":"running"},"prompt":{"turn_id":"t0001","delivery":"new_turn"}}}
+{"jsonrpc":"2.0","id":1,"result":{"link":1,"ops":["thread_create","thread_read"],"access":"full","preset_ceiling":"full-access","host_id":"00000000-0000-4000-8000-000000000002"}}
+{"jsonrpc":"2.0","id":2,"result":{"kind":"ok","thread":{"thread":"00000000-0000-7000-8000-0000000000c1","name":"codex-000000c2","status":"running"},"prompt":{"turn_id":"t0001","delivery":"new_turn"}}}
 ```
 
 `events()` rides the same pipe as a subscription. The caller grants credit right after it subscribes, and the host sends nothing before that.
 
 ```json
-{"jsonrpc":"2.0","id":3,"method":"subscribe","params":{"thread":"01a227d1-86a9-74fa-bb85-65d3b4ee1ed6","until_idle":true,"selector":"exact"}}
+{"jsonrpc":"2.0","id":3,"method":"subscribe","params":{"thread":"00000000-0000-7000-8000-0000000000c1","until_idle":true,"selector":"exact"}}
 {"jsonrpc":"2.0","method":"credit","params":{"sub":3,"n":64}}
 {"jsonrpc":"2.0","id":3,"result":{"sub":3}}
 {"jsonrpc":"2.0","method":"event","params":{"sub":3,"event":{"kind":"cursor","seq":0}}}

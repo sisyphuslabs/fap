@@ -227,7 +227,7 @@ A local create answers like this.
 {
   "kind": "ok",
   "thread": {
-    "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6",
+    "thread": "00000000-0000-7000-8000-0000000000c1",
     "name": "fix-date",
     "harness": "claude",
     "status": "running",
@@ -237,13 +237,13 @@ A local create answers like this.
     "permission_preset": "accept-edits"
   },
   "prompt": {
-    "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6",
+    "thread": "00000000-0000-7000-8000-0000000000c1",
     "turn_id": "t0001",
     "delivery": "new_turn",
     "result_path": "<state_dir>/threads/01a227d1-.../turns/t0001/result.json",
     "events_path": "<state_dir>/threads/01a227d1-.../events.ndjson",
     "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 01a227d1-... --from t0001",
-    "address": "<machine>/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6"
+    "address": "<machine>/00000000-0000-7000-8000-0000000000c1"
   }
 }
 ```
@@ -415,7 +415,7 @@ By default you see only your workspace's threads. A workspace is the folder the 
 | `alias` | string | no | A second name, unique among live threads. |
 
 ```json
-{ "kind": "ok", "thread": { "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "name": "fix-date-utc", "alias": "date", "status": "idle" } }
+{ "kind": "ok", "thread": { "thread": "00000000-0000-7000-8000-0000000000c1", "name": "fix-date-utc", "alias": "date", "status": "idle" } }
 ```
 
 | Field | Type | Required | Meaning |
@@ -467,7 +467,7 @@ Closing removes the handover folder and context text and keeps the transcript. A
 ### thread_close response
 
 ```json
-{ "kind": "ok", "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "closed": true, "reason": "closed", "canceled_turns": [] }
+{ "kind": "ok", "thread": "00000000-0000-7000-8000-0000000000c1", "closed": true, "reason": "closed", "canceled_turns": [] }
 ```
 
 | Field | Type | Required | Meaning |

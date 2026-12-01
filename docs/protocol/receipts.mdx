@@ -98,13 +98,13 @@ This is what `thread_send` and the `prompt` of a local create answer with.
 ```json
 {
   "kind": "ok",
-  "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6",
+  "thread": "00000000-0000-7000-8000-0000000000c1",
   "turn_id": "t0002",
   "delivery": "new_turn",
-  "result_path": "<state_dir>/threads/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6/turns/t0002/result.json",
-  "events_path": "<state_dir>/threads/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6/events.ndjson",
-  "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 01a227d1-86a9-74fa-bb85-65d3b4ee1ed6 --from t0002",
-  "address": "<machine>/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6"
+  "result_path": "<state_dir>/threads/00000000-0000-7000-8000-0000000000c1/turns/t0002/result.json",
+  "events_path": "<state_dir>/threads/00000000-0000-7000-8000-0000000000c1/events.ndjson",
+  "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 00000000-0000-7000-8000-0000000000c1 --from t0002",
+  "address": "<machine>/00000000-0000-7000-8000-0000000000c1"
 }
 ```
 
@@ -127,13 +127,13 @@ This is what a send to a thread on another machine answers with, and what `promp
 {
   "kind": "ok",
   "device": "build-box",
-  "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6",
+  "thread": "00000000-0000-7000-8000-0000000000c1",
   "turn_id": "t0001",
   "delivery": "new_turn",
-  "remote_result_path": "<remote state_dir>/threads/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6/turns/t0001/result.json",
-  "remote_events_path": "<remote state_dir>/threads/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6/events.ndjson",
-  "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 'build-box/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6' --from 't0001'",
-  "address": "build-box/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6"
+  "remote_result_path": "<remote state_dir>/threads/00000000-0000-7000-8000-0000000000c1/turns/t0001/result.json",
+  "remote_events_path": "<remote state_dir>/threads/00000000-0000-7000-8000-0000000000c1/events.ndjson",
+  "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 'build-box/00000000-0000-7000-8000-0000000000c1' --from 't0001'",
+  "address": "build-box/00000000-0000-7000-8000-0000000000c1"
 }
 ```
 
@@ -183,7 +183,7 @@ Arm it with `tool.monitor({ description, type: "rpc", target: made.monitor.targe
 A `thread_send` with `delivery: "steer"` can answer with a status instead of a receipt.
 
 ```json
-{ "kind": "ok", "address": "<machine>/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "delivery": "steer", "status": "pending", "receipt_path": "<path>" }
+{ "kind": "ok", "address": "<machine>/00000000-0000-7000-8000-0000000000c1", "thread": "00000000-0000-7000-8000-0000000000c1", "delivery": "steer", "status": "pending", "receipt_path": "<path>" }
 ```
 
 | Field | Type | Required | Meaning |
@@ -359,7 +359,7 @@ On the pipe route a watch is a `subscribe` request, then `event` notifications f
 ### subscribe request
 
 ```json
-{ "jsonrpc": "2.0", "id": 4, "method": "subscribe", "params": { "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "from_turn": "t0001", "until_idle": true, "selector": "exact" } }
+{ "jsonrpc": "2.0", "id": 4, "method": "subscribe", "params": { "thread": "00000000-0000-7000-8000-0000000000c1", "from_turn": "t0001", "until_idle": true, "selector": "exact" } }
 ```
 
 | Field | Type | Required | Meaning |
@@ -426,7 +426,7 @@ The caller opens with 64 and tops the window up when 32 are left. A consumer tha
 ### end notification
 
 ```json
-{ "jsonrpc": "2.0", "method": "end", "params": { "sub": 4, "error": { "code": "not_found", "message": "No thread has ID 01a227d1-86a9-74fa-bb85-65d3b4ee1ed6.", "details": { "reason": "no_thread" } } } }
+{ "jsonrpc": "2.0", "method": "end", "params": { "sub": 4, "error": { "code": "not_found", "message": "No thread has ID 00000000-0000-7000-8000-0000000000c1.", "details": { "reason": "no_thread" } } } }
 ```
 
 | Field | Type | Required | Meaning |

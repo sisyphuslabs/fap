@@ -128,13 +128,13 @@ A send on this machine answers with a receipt.
 ```json
 {
   "kind": "ok",
-  "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6",
+  "thread": "00000000-0000-7000-8000-0000000000c1",
   "turn_id": "t0002",
   "delivery": "new_turn",
   "result_path": "<state_dir>/threads/<id>/turns/t0002/result.json",
   "events_path": "<state_dir>/threads/<id>/events.ndjson",
   "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch <thread id> --from t0002",
-  "address": "<machine>/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6"
+  "address": "<machine>/00000000-0000-7000-8000-0000000000c1"
 }
 ```
 
@@ -157,13 +157,13 @@ A send to a thread on another machine answers a device receipt instead. Its two 
 {
   "kind": "ok",
   "device": "build-box",
-  "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6",
+  "thread": "00000000-0000-7000-8000-0000000000c1",
   "turn_id": "t0002",
   "delivery": "new_turn",
   "remote_result_path": "<remote state_dir>/threads/<id>/turns/t0002/result.json",
   "remote_events_path": "<remote state_dir>/threads/<id>/events.ndjson",
   "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 'build-box/<thread>' --from 't0002'",
-  "address": "build-box/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6"
+  "address": "build-box/00000000-0000-7000-8000-0000000000c1"
 }
 ```
 
@@ -408,8 +408,8 @@ sequenceDiagram
 ```json
 {
   "kind": "ok",
-  "address": "<machine>/01a227d1-86a9-74fa-bb85-65d3b4ee1ed6",
-  "thread": { "thread": "01a227d1-86a9-74fa-bb85-65d3b4ee1ed6", "name": "fix-date", "status": "idle", "turns": 2, "queued": 0 },
+  "address": "<machine>/00000000-0000-7000-8000-0000000000c1",
+  "thread": { "thread": "00000000-0000-7000-8000-0000000000c1", "name": "fix-date", "status": "idle", "turns": 2, "queued": 0 },
   "items": [
     { "seq": 1, "turn_id": "t0001", "role": "user", "content": "Fix the failing test in src/date.ts" },
     { "seq": 2, "turn_id": "t0001", "role": "assistant", "content": "Fixed. The parser dropped the timezone." },
