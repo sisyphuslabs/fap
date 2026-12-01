@@ -19,7 +19,7 @@ The [Agent Client Protocol](https://agentclientprotocol.com) connects a code edi
 
 ### How much of ACP FAP covers
 
-A generated table, [coverage-acp.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/coverage-acp.md), lists every method, notification, content block and capability field of the ACP schema, stable and unstable.
+A generated table, [coverage-acp.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/fecced7/references/coverage-acp.md), lists every method, notification, content block and capability field of the ACP schema, stable and unstable.
 
 Each row names what covers it, and the conformance clause that proves it. A verdict is one of five kinds.
 
@@ -31,7 +31,7 @@ Each row names what covers it, and the conformance clause that proves it. A verd
 | `capability <name>` | The ACP field decides a FAP capability, or is declared because the host serves it (`served`) or turns it into an event (`display`) |
 | `face <clause>` | The [ACP face](/protocol/acp-face) gives it back unchanged, as a round-trip clause proves |
 
-A row not covered yet names the planned piece of work that will add it. The table calls such a piece a slice and names it `A3`, `A4` or `A8`, and `U1` to `U4` for the unstable rows deferred with a reason. Running `bun coverage/acp.ts --check` in `scripts/` fails on any row without a valid verdict, and on a `capability` verdict the wire's own capability map doesn't hold.
+A row not covered yet names the planned piece of work that will add it. The table calls such a piece a slice: `A3`, `A4` and `A8` are all built, so no row names them now, and `U1` to `U5` name the unstable rows deferred with a reason. Running `bun coverage/acp.ts --check` in `scripts/` fails on any row without a valid verdict, and on a `capability` verdict the wire's own capability map doesn't hold.
 
 The table's first line reads:
 
@@ -39,7 +39,7 @@ The table's first line reads:
 ACP coverage: stable 198 rows, call 33, event 43, host 20, capability 54, face 48, planned 0, blank 0
 ```
 
-Every stable row has a verdict and a conformance clause that proves it, and `--strict` refuses a stable row that is planned or has no clause. Of the 93 unstable rows, 69 are covered and 24 are deferred in four named groups.
+Every stable row has a verdict and a conformance clause that proves it, and `--strict` refuses a stable row that is planned or has no clause. Of the 93 unstable rows, 68 are covered and 25 are deferred in five named groups.
 
 Coverage runs both ways. The [ACP wire](/protocol/acp-wire) attaches any ACP agent to a FAP host, and the [ACP face](/protocol/acp-face) serves any FAP thread to an ACP editor.
 

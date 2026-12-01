@@ -27,7 +27,7 @@ FAP ("for agent protocol") is the one interface that omo-harness, the reference 
 | Structured output through a `submit_output` tool | planned |
 | Message queue editing (`thread_queue`) | planned |
 
-Two words in this table need a gloss. A slice is one piece of work, and `A3`, `A4` and `A8` are the names the [ACP coverage table](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/coverage-acp.md) gives the slices. A face is one way callers reach the host: the SDK, the command line, the MCP server, and the [ACP face](/protocol/acp-face), which speaks ACP to an editor.
+Two words in this table need a gloss. A slice is one piece of work, and `A3`, `A4` and `A8` are the names the [ACP coverage table](https://github.com/sisyphuslabs/omo-harness-skill/blob/fecced7/references/coverage-acp.md) gives the slices. A face is one way callers reach the host: the SDK, the command line, the MCP server, and the [ACP face](/protocol/acp-face), which speaks ACP to an editor.
 
 ## What's built: the three layers
 
@@ -364,7 +364,7 @@ A complete agent fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs
 
 <Note>Planned. Hooks, the dependency graph between threads and fleet-scope events, the parts of the event vocabulary spec that no ACP row needs.</Note>
 
-<Note>Planned. Twenty-four unstable ACP rows are deferred in four groups, each with its reason in the coverage table: MCP over ACP (`U1`), `providers/*` (`U2`), `session/archive` (`U3`) and `proxy/*` (`U4`).</Note>
+<Note>Planned. Twenty-five unstable ACP rows are deferred in five groups, each with its reason in the coverage table: MCP over ACP (`U1`, 6 rows), `providers/*` (`U2`, 8), `session/archive` (`U3`, 6), `proxy/*` (`U4`, 4) and v1's `session/status` (`U5`, 1), which says whether the agent holds a session rather than whether a turn ended, so only v2 recovers a cut turn through it.</Note>
 
 <Note>Planned. Relay and WebSocket routes. Today no `PipeProvider` (a pipe source handed to `connect({ pipes })`) rides the account relay, and nothing listens on a socket.</Note>
 
