@@ -92,11 +92,11 @@ Each surface of the harness's row then carries the capabilities below and an `ac
 |---|---|---|
 | `loadSession`, `sessionCapabilities.resume` | `resume` | Continuing a conversation in a new runner |
 | `promptCapabilities.image`, `.audio`, `.embeddedContext` | `content`, listing `image`, `audio`, `resource` | Which [content blocks](/protocol/content) `thread_send` accepts |
-| `mcpCapabilities.http`, `.sse` (v2 adds `stdio`) | `mcp.http`, `mcp.sse`, `mcp.stdio` | Which MCP servers a create accepts |
+| `mcpCapabilities.http`, `.sse` (v2 adds `stdio`) | `mcp.http`, `mcp.sse`, `mcp.stdio` | Nothing yet: MCP servers on a create are planned |
 | `sessionCapabilities.list`, `.delete` | `sessions.list`, `sessions.delete` | Listing and deleting the agent's own sessions, through calls that are planned |
 | `sessionCapabilities.close` | `close` | Sending `session/close` |
-| `sessionCapabilities.additionalDirectories` | `add_dirs` | `add_dirs` on a create |
-| `sessionCapabilities.systemPrompt` and its modes | `system_prompt` | `system_prompt` on a create |
+| `sessionCapabilities.additionalDirectories` | `add_dirs` | Nothing yet: sending additional directories is planned |
+| `sessionCapabilities.systemPrompt` and its modes | `system_prompt` | Nothing yet: a system prompt on a create is planned |
 | `auth`, `auth.logout` | `account`, `account.logout` | Signing in and out, through calls that are planned |
 | Unstable `fork`, `options`, `status`, `title`, `auth.status` | `fork`, `models`, `recover`, `rename`, `account.status` | The matching call. `recover` is used when a runner died; the others are planned |
 
@@ -123,15 +123,15 @@ File and terminal methods exist on ACP v1 only. On `acp-v2` the host declares el
 
 | Situation | What the host sends |
 |---|---|
-| The thread has no session yet | `session/new` with `cwd` and the thread's MCP servers, and the additional directories and system prompt when advertised |
-| The thread has a session, and `resume` is advertised (always on v2) | `session/resume`, with the MCP servers again |
+| The thread has no session yet | `session/new` with `cwd` and an empty MCP server list |
+| The thread has a session, and `resume` is advertised (always on v2) | `session/resume` |
 | The thread has a session, and only `loadSession` is advertised | `session/load`. The updates it replays before its reply are not this turn's events, and are dropped |
 | The agent advertises neither | A fresh session in each runner. The surface says `resume: false` |
 | The runner stops | `session/close` when advertised (always on v2), then stdin is closed |
 
 ## MCP servers
 
-`thread_create({ mcp_servers })` gives the agent MCP servers: stdio, HTTP and SSE entries. A transport the agent did not advertise under `mcp` is refused with `unsupported`. The servers are stored with the thread, because ACP asks for them again on every resume. Their `env` and `headers` are kept the way handed values are kept, and masked in every event and answer.
+<Note>Planned. Giving an ACP agent MCP servers, additional directories and a system prompt on a create. Today the host opens every session with `cwd` and an empty MCP server list, and reads the matching capabilities without acting on them.</Note>
 
 ## Prompts and stop reasons
 
