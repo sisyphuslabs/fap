@@ -400,13 +400,13 @@ An ACP agent reports its config options: model, reasoning, mode, and any others 
 
 ```js
 const got = await fap.thread_config_get({ thread: "fix-date" })
-await fap.thread_config_set({ thread: "fix-date", option: "mode", value: "plan" })
+await fap.thread_config_set({ thread: "fix-date", config_id: "mode", value: "plan" })
 ```
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `thread` | string | yes | The thread. |
-| `option` | string | yes, on set | An option id from the snapshot. |
+| `config_id` | string | yes, on set | An option id from the snapshot. |
 | `value` | string or boolean | yes, on set | A value the option takes. |
 
 Both answer the snapshot: `{ options: [{ id, name, category?, type, current_value, options? }] }`. A value is checked against the snapshot, stored, and applied from the next turn, as a model change is. If the agent then refuses it, the turn says so in a `notice` and a `config` event carries the real state. `thread_config_get` is a `read` call and `thread_config_set` an `operate` one.
@@ -417,7 +417,7 @@ An ACP agent may keep sessions of its own, some made outside FAP. Where it adver
 
 ```js
 const page = await fap.sessions({ harness: "my-acp-agent", cwd: "/work/repo" })
-await fap.session_delete({ harness: "my-acp-agent", session: page.sessions[0].session })
+await fap.session_delete({ harness: "my-acp-agent", session_id: page.sessions[0].session_id })
 ```
 
 | Field | Type | Required | Meaning |
@@ -426,20 +426,20 @@ await fap.session_delete({ harness: "my-acp-agent", session: page.sessions[0].se
 | `cwd` | string | no | Only sessions of this folder. |
 | `cursor` | string | no | The `next_cursor` of the previous page. |
 
-`sessions` answers `{ sessions: [{ session, cwd, title?, updated_at? }], next_cursor? }`. `session_delete` takes `harness` and `session` and needs `sessions.delete`. `sessions` is a `read` call and `session_delete` an `operate` one.
+`sessions` answers `{ sessions: [{ session_id, cwd, title?, updated_at? }], next_cursor? }`. `session_delete` takes `harness` and `session_id` and needs `sessions.delete`. `sessions` is a `read` call and `session_delete` an `operate` one.
 
 ## Signing in
 
 `account_login` signs a harness in on a machine, and `account_logout` signs it out.
 
 ```js
-const login = await fap.account_login({ harness: "my-acp-agent", method: "browser" })
+const login = await fap.account_login({ harness: "my-acp-agent", method_id: "browser" })
 ```
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `harness` | string | yes | The harness. |
-| `method` | string | no | A method id from the surface's `acp.auth_methods`. Defaults to the first. |
+| `method_id` | string | no | A method id from the surface's `acp.auth_methods`. Defaults to the first. |
 
 For a method the agent runs itself, the host starts a short-lived agent and asks it to sign in, and answers when it has. For a terminal method, the host runs nothing: it answers the exact `argv` and `env` a person runs on that machine, and flags any variable that changes how programs are found or loaded. `account_logout` takes `harness` and needs `account.logout`. Both are `operate` calls.
 

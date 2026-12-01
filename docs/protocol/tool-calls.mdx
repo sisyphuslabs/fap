@@ -119,14 +119,14 @@ A terminal is a process the agent runs, reported as its own entity keyed by `ter
 `entity_cancel` stops one tool call or one terminal of a running turn and leaves the turn running.
 
 ```js
-await fap.entity_cancel({ thread: "fix-date", entity: "tool_call", id: "call_7" })
+await fap.entity_cancel({ thread: "fix-date", entity: "tool_call", entity_id: "call_7" })
 ```
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `thread` | string | yes | The thread. |
 | `entity` | `tool_call` or `terminal` | yes | What to stop. |
-| `id` | string | yes | Its `tool_call_id` or `terminal_id`. |
+| `entity_id` | string | yes | Its `tool_call_id` or `terminal_id`. |
 
 It is refused with `unsupported` unless that entity's `capabilities` carry `cancel`, which an ACP v2 agent sets per call. A thread with no live runner refuses it too. The access level is `operate`.
 
