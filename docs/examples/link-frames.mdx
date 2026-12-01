@@ -13,10 +13,10 @@ The session below was captured from the reference host at commit `719e952`, thro
 
 ```text
 > {"jsonrpc":"2.0","id":1,"method":"hello","params":{"versions":[1]}}
-< {"jsonrpc":"2.0","id":1,"result":{"link":1,"ops":[...],"access":"full","preset_ceiling":"full-access","host_id":"34be2a22-a46d-4c98-a6ed-e4b80ce62b2e","skill_head":"719e952"}}
-> {"jsonrpc":"2.0","id":2,"method":"call","params":{"op":"thread_create","params":{"harness":"echo","prompt":"hi","name":"echo-b16fb729","idempotency_key":"01a22cf1-40dd-753b-bc4a-13d4b16fb729","origin":{...}},"env_given":false,"selector":"bare"}}
-< {"jsonrpc":"2.0","id":2,"result":{"kind":"ok","thread":{"thread":"01a22cf1-4229-774f-8b71-3899b6738b0f","name":"echo-b16fb729","harness":"echo","status":"running",...},"prompt":{"thread":"01a22cf1-4229-774f-8b71-3899b6738b0f","turn_id":"t0001","delivery":"new_turn",...}}}
-> {"jsonrpc":"2.0","id":3,"method":"subscribe","params":{"thread":"01a22cf1-4229-774f-8b71-3899b6738b0f","replay":true,"until_idle":true,"selector":"exact"}}
+< {"jsonrpc":"2.0","id":1,"result":{"link":1,"ops":[...],"access":"full","preset_ceiling":"full-access","host_id":"00000000-0000-4000-8000-000000000001","skill_head":"719e952"}}
+> {"jsonrpc":"2.0","id":2,"method":"call","params":{"op":"thread_create","params":{"harness":"echo","prompt":"hi","name":"echo-000000a1","idempotency_key":"00000000-0000-7000-8000-0000000000a1","origin":{...}},"env_given":false,"selector":"bare"}}
+< {"jsonrpc":"2.0","id":2,"result":{"kind":"ok","thread":{"thread":"00000000-0000-7000-8000-0000000000b1","name":"echo-000000a1","harness":"echo","status":"running",...},"prompt":{"thread":"00000000-0000-7000-8000-0000000000b1","turn_id":"t0001","delivery":"new_turn",...}}}
+> {"jsonrpc":"2.0","id":3,"method":"subscribe","params":{"thread":"00000000-0000-7000-8000-0000000000b1","replay":true,"until_idle":true,"selector":"exact"}}
 > {"jsonrpc":"2.0","method":"credit","params":{"sub":3,"n":64}}
 < {"jsonrpc":"2.0","id":3,"result":{"sub":3}}
 < {"jsonrpc":"2.0","method":"event","params":{"sub":3,"event":{"kind":"cursor","seq":0}}}
@@ -25,8 +25,8 @@ The session below was captured from the reference host at commit `719e952`, thro
 < {"jsonrpc":"2.0","method":"event","params":{"sub":3,"event":{"seq":3,"turn_id":"t0001","at":"2026-11-30T14:52:18.477Z","kind":"turn_ended","status":"success","response":"echo: hi"}}}
 < {"jsonrpc":"2.0","method":"event","params":{"sub":3,"event":{"kind":"idle"}}}
 < {"jsonrpc":"2.0","method":"end","params":{"sub":3}}
-> {"jsonrpc":"2.0","id":4,"method":"call","params":{"op":"thread_close","params":{"thread":"01a22cf1-4229-774f-8b71-3899b6738b0f"},"selector":"exact"}}
-< {"jsonrpc":"2.0","id":4,"result":{"kind":"ok","thread":"01a22cf1-4229-774f-8b71-3899b6738b0f","closed":true,"reason":"closed","canceled_turns":[]}}
+> {"jsonrpc":"2.0","id":4,"method":"call","params":{"op":"thread_close","params":{"thread":"00000000-0000-7000-8000-0000000000b1"},"selector":"exact"}}
+< {"jsonrpc":"2.0","id":4,"result":{"kind":"ok","thread":"00000000-0000-7000-8000-0000000000b1","closed":true,"reason":"closed","canceled_turns":[]}}
 > {"jsonrpc":"2.0","id":5,"method":"close","params":{}}
 ```
 
