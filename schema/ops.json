@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from sisyphuslabs/omo-harness-skill@135b850 scripts/src/ops",
+  "$comment": "Generated from sisyphuslabs/omo-harness-skill scripts/src/ops by scripts/tools/render-ops-schema.ts",
   "version": 1,
   "ops": [
     {

@@ -5,7 +5,7 @@ description: "Every FAP v1 operation and its parameters, from the reference regi
 
 An op is one call a caller can make, such as `thread_create`. This page lists every op of FAP v1 with its parameters. The pages named under each op describe what it answers.
 
-The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/135b850/scripts/src/ops/index.ts) at commit `135b850`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
+The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/fa6b8ff/scripts/src/ops/index.ts) at commit `fa6b8ff`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
 
 ## How to read this page
 
@@ -67,6 +67,8 @@ A few words in the descriptions need a gloss. A harness is an agent as the host 
 ## What a host must offer
 
 omo-harness is the reference host, but any program can be a FAP host. This section says which parts a second host has to implement and which it may leave out. A caller learns what a host offers from the `ops` list its `hello` answers and from each harness's `capabilities` in `harnesses()`, so a host that leaves something out says so there and never fails silently.
+
+The reference host also lists `lane_send`, `lane_accept` and `lane_report` in its `ops`: they coordinate agents within omo-harness and are not part of FAP, so this page doesn't describe them ([fap#9](https://github.com/sisyphuslabs/fap/issues/9)).
 
 | Part | A host must | A host may leave it out by |
 |---|---|---|
