@@ -287,15 +287,23 @@
           "type": "string"
         },
         "status": {
-          "type": "string",
-          "enum": [
-            "pending",
-            "in_progress",
-            "paused",
-            "completed",
-            "failed",
-            "cancelled"
-          ]
+          "anyOf": [
+            {
+              "enum": [
+                "pending",
+                "in_progress",
+                "paused",
+                "completed",
+                "failed",
+                "cancelled"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^_"
+            }
+          ],
+          "description": "One of the known statuses, or one the agent added, _-prefixed."
         },
         "content": {
           "type": "array",
