@@ -334,6 +334,15 @@ sequenceDiagram
 
 A terminal agent run through the bridge fails the same way. The bridge checks the terminal when a runner starts, so a refusal never fails `thread_create`. The thread exists and its turn ends `error`, with the reason after `the harness exited with code 1 before it was ready:`.
 
+### Error kinds on a turn
+
+A turn that ends `error` may carry `error_kind`, a word a program can act on instead of reading the message.
+
+| `error_kind` | Means | What to do |
+|---|---|---|
+| `auth_required` | The agent needs a sign-in before it can work. `next_action` names `account_login`. | Call `account_login` for that harness, then send again. |
+| `acp_version_changed` | An ACP agent answered another ACP version than the thread's surface. | Create a new thread on the surface the agent now speaks. |
+
 ## Versioning and compatibility
 
 There are two version fields, one per wire.
