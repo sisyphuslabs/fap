@@ -70,15 +70,21 @@ The answer is kept per binary identity and spec, and `harnesses({ refresh: true 
 Each surface of the harness's row then carries the capabilities below and an `acp` block.
 
 ```json
-{ "acp": { "agent": { "name": "my-agent", "version": "1.4.0" }, "version": 1,
-           "auth_methods": [{ "id": "browser", "name": "Sign in with a browser" }] } }
+{ "acp": { "version": 1, "surface_version": "v1",
+           "agent": { "name": "my-agent", "version": "1.4.0" },
+           "granted": { "resume": true, "content.image": false },
+           "auth_methods": [{ "id": "browser", "name": "Sign in with a browser", "type": "agent" }],
+           "initialize": { "protocolVersion": 1, "agentCapabilities": {} } } }
 ```
 
 | Field | Meaning |
 |---|---|
+| `acp.version` | The ACP version the agent answered, or `null` when it named none |
+| `acp.surface_version` | The version this surface speaks, `v1` or `v2` |
 | `acp.agent` | The agent's `name` and `version`, as its `initialize` answer gives them |
-| `acp.version` | The ACP version negotiated |
-| `acp.auth_methods` | The ids and names of the agent's sign-in methods |
+| `acp.granted` | Each FAP capability of the [map below](#what-the-host-reads-from-the-agent), and whether the agent grants it |
+| `acp.auth_methods` | The `id`, `name` and, where given, `type` of the agent's sign-in methods |
+| `acp.initialize` | The agent's whole `initialize` answer, kept as it came, `_meta` included |
 
 ## What the host reads from the agent
 
