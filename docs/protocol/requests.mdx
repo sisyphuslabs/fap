@@ -110,7 +110,7 @@ await fap.request_answer({ thread: "tidy-readme", request_id: "r1", option_id: "
 | `thread` | string | yes | The thread, as every call names it. |
 | `request_id` | string | yes | The pending request. |
 | `option_id` | string | no | For a permission: the option chosen. |
-| `answer` | any JSON | no | For a request without options: the answer. For a form elicitation, the values, which must fit the request's `schema`. |
+| `answer` | any JSON | no | For a request without options: the answer. For an elicitation, `{ action, content? }`: `action` is `accept`, `decline` or `cancel`, and a form's `content` must fit the request's `schema`. |
 | `comment` | string | no | Text the agent reads with the answer. A rejection with a comment is how a person says no and why. |
 | `all_scope` | boolean | no | Reach a thread of another workspace. |
 
