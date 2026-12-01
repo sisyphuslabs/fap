@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from sisyphuslabs/omo-harness-skill@6e35377 scripts/src/ops",
+  "$comment": "Generated from sisyphuslabs/omo-harness-skill@754607c scripts/src/ops",
   "version": 1,
   "ops": [
     {
@@ -18,7 +18,14 @@
           },
           "prompt": {
             "type": "string",
-            "description": "First message; without it the thread waits."
+            "description": "First message, or pass content; without either the thread waits."
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Content blocks instead of text: text, image, audio, resource_link, resource. A block is at most 5 MiB decoded, the message 20 MiB."
           },
           "name": {
             "type": "string",
@@ -239,6 +246,27 @@
               ]
             },
             "description": "Commands the runner runs after every turn; receipts in turn.checks."
+          },
+          "requests": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "preset",
+                  "wait"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "answer_ms": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ],
+            "description": "Who answers the harness's requests. Default: preset, at once."
           }
         },
         "required": [],
@@ -265,7 +293,14 @@
           },
           "message": {
             "type": "string",
-            "description": "The prompt of a turn."
+            "description": "The prompt of a turn; or pass content."
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Content blocks instead of text: text, image, audio, resource_link, resource. A block is at most 5 MiB decoded, the message 20 MiB."
           },
           "delivery": {
             "type": "string",
@@ -290,8 +325,7 @@
           }
         },
         "required": [
-          "thread",
-          "message"
+          "thread"
         ],
         "additionalProperties": false
       }
@@ -551,6 +585,18 @@
             "minimum": 1,
             "maximum": 600000,
             "description": "Wait for the running turn first; at most 600000."
+          },
+          "limit": {
+            "type": "number",
+            "description": "How many newest items, 1 to 200. Default 60."
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "messages",
+              "full"
+            ],
+            "description": "Default: messages, a tool item as one line naming it; full keeps it whole."
           }
         },
         "required": [
@@ -597,6 +643,47 @@
       }
     },
     {
+      "name": "request_answer",
+      "access": "operate",
+      "retry": "write",
+      "internal": false,
+      "carries": "neither",
+      "description": "Answer a request a thread's harness is waiting on.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread": {
+            "type": "string",
+            "description": "Id, name, alias, or <device>/<whole id>."
+          },
+          "all_scope": {
+            "type": "boolean",
+            "description": "Reach every workspace's threads."
+          },
+          "request_id": {
+            "type": "string",
+            "description": "A pending request, as thread_read lists it."
+          },
+          "option_id": {
+            "type": "string",
+            "description": "The option chosen, for a request with options."
+          },
+          "answer": {
+            "description": "The answer to a request without options."
+          },
+          "comment": {
+            "type": "string",
+            "description": "Said to the harness beside the answer."
+          }
+        },
+        "required": [
+          "thread",
+          "request_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "harnesses",
       "access": "read",
       "retry": "read",
@@ -609,6 +696,10 @@
           "account": {
             "type": "boolean",
             "description": "Add each row's sign-in state."
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "Ask the harness again, past the cache."
           }
         },
         "required": [],

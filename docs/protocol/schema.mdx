@@ -5,7 +5,7 @@ description: "Every FAP v1 operation and its parameters, from the reference regi
 
 An op is one call a caller can make, such as `thread_create`. This page lists every op of FAP v1 with its parameters. The pages named under each op describe what it answers.
 
-The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/ops/index.ts) at commit `6e35377`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
+The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/754607c/scripts/src/ops/index.ts) at commit `754607c`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
 
 ## How to read this page
 
@@ -48,6 +48,7 @@ Six ops take an `idempotency_key`: `thread_create`, `thread_send`, `thread_retra
 | [`thread_list`](#thread_list) | read | read | List threads in scope. |
 | [`thread_read`](#thread_read) | read | read | Read a thread. |
 | [`thread_rename`](#thread_rename) | operate | write | Change a thread's name or alias. |
+| [`request_answer`](#request_answer) | operate | write | Answer a pending request. |
 | [`harnesses`](#harnesses) | read | read | List harnesses and available surfaces. |
 | [`models`](#models) | read | read | List a harness's models. |
 | [`fleet`](#fleet) | read | read | Read a fleet snapshot. |
@@ -106,7 +107,8 @@ It answers `{ thread, prompt?, skipped? }`, where `thread` is the thread view an
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `harness` | string |  | A harness id, as harnesses lists them. The schema doesn't require it, but a create without it is refused with `invalid_arguments`. |
-| `prompt` | string |  | First message; without it the thread waits. |
+| `prompt` | string |  | First message, or pass content; without either the thread waits. |
+| `content` | list of objects |  | Content blocks instead of text: text, image, audio, resource_link, resource. A block is at most 5 MiB decoded, the message 20 MiB. |
 | `name` | string |  | Unique among live threads. |
 | `alias` | string |  | A second name, unique among live threads. |
 | `cwd` | string |  | A folder there. Default: the workspace. |
@@ -126,6 +128,7 @@ It answers `{ thread, prompt?, skipped? }`, where `thread` is the thread view an
 | `json_schema` | object |  | What each answer satisfies. |
 | `writes` | list of strings |  | PR refs, branches or files no other live thread may write. |
 | `checks` | list of objects |  | Commands the runner runs after every turn; receipts in turn.checks. |
+| `requests` | `preset`, `wait` or object |  | Who answers the harness's requests. Default: preset, at once. |
 
 ## thread_send
 
@@ -137,7 +140,8 @@ It answers a receipt. See [Prompt turn](/protocol/prompt-turn#sending-a-turn) an
 |---|---|---|---|
 | `thread` | string | yes | Id, name, alias, or &lt;device&gt;/&lt;whole id&gt;. |
 | `all_scope` | boolean |  | Reach every workspace's threads. |
-| `message` | string | yes | The prompt of a turn. |
+| `message` | string |  | The prompt of a turn; or pass content. |
+| `content` | list of objects |  | Content blocks instead of text: text, image, audio, resource_link, resource. A block is at most 5 MiB decoded, the message 20 MiB. |
 | `delivery` | string |  | Default: auto. One of `auto`, `steer`, `follow_up`. |
 | `expected_turn_id` | string |  | The running turn the message is for. |
 | `summary` | string |  | A short label the turn is shown with. |
@@ -210,6 +214,21 @@ It answers `{ thread, closed, reason, canceled_turns? }`, plus `device` for a th
 | `graceful` | boolean |  | Wait for the running turn to end. |
 | `wait_ms` | integer |  | Wait for the running turn first; at most 600000. |
 
+## request_answer
+
+Answer a pending request: a permission request or a question an agent on the ACP wire raised.
+
+It answers `{ thread, request_id, outcome: "answered" }` once the runner has settled the answer. See [Requests](/protocol/requests).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `thread` | string | yes | Id, name, alias, or &lt;device&gt;/&lt;whole id&gt;. |
+| `all_scope` | boolean |  | Reach every workspace's threads. |
+| `request_id` | string | yes | A pending request, as thread_read lists it. |
+| `option_id` | string |  | The option chosen, for a request with options. |
+| `answer` | any JSON |  | The answer to a request without options. |
+| `comment` | string |  | Said to the harness beside the answer. |
+
 ## thread_list
 
 List threads in scope.
@@ -234,6 +253,8 @@ It answers `{ address, thread, items, truncated, next_cursor?, turn?, wait? }`. 
 | `cursor` | string |  | An earlier read's next_cursor: older items. |
 | `max_bytes` | integer |  | Default 131072, at most 1048576. |
 | `wait_ms` | integer |  | Wait for the running turn first; at most 600000. |
+| `limit` | number |  | How many newest items, 1 to 200. Default 60. |
+| `view` | string |  | Default: messages, a tool item as one line naming it; full keeps it whole. One of `messages`, `full`. |
 
 ## thread_rename
 
@@ -258,6 +279,7 @@ It answers `{ device, harnesses, rejected, reach_error?, relay_error? }`. See [T
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `account` | boolean |  | Add each row's sign-in state. |
+| `refresh` | boolean |  | Ask the harness again, past the cache. |
 
 ## models
 
