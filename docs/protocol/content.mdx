@@ -44,7 +44,7 @@ An agent that reads only text still gets the words. For it, the turn's message i
 
 `harnesses()` lists, for each surface, which block types the agent takes beyond text and resource links, in `capabilities.content`. Text and resource links are always taken. For an agent on the [ACP wire](/protocol/acp-wire) the list comes from the agent's own `promptCapabilities`.
 
-A block the surface doesn't take is refused at the call with `unsupported`, before anything reaches the agent. `details.kind` is `content` and `details.reason` is `content_unsupported`. The host never drops a block silently.
+A block the surface doesn't take is refused at the call with `unsupported`, before anything reaches the agent. `details` names the `harness`, `kind: "content"`, the `wanted` block type, the `supported` types (text and resource links included) and `reason: "content_unsupported"`. The host never drops a block silently.
 
 ## Size limits
 
@@ -55,7 +55,7 @@ A block the surface doesn't take is refused at the call with `unsupported`, befo
 | A `message` string | 32768 bytes, as before |
 | The text a content list gives the turn: its text blocks and resource-link URIs, joined | 32768 bytes, the same message limit, so a long text block is refused |
 
-Over a limit the call answers `message_too_large`, and `details` gives the block's `index`, its `bytes` and the `limit`. Put the file on the agent's machine and send a `resource_link` to it instead.
+Over a limit the call answers `message_too_large`. For one block, `details` gives its `index`, `type`, `bytes` and the `limit`; for the whole message, its `bytes` and the `limit`. Put the file on the agent's machine and send a `resource_link` to it instead.
 
 ## Blocks in events
 
