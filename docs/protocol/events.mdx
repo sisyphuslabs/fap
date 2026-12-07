@@ -345,12 +345,14 @@ A subagent is a thread of its own, the **child**. It has its own id, its own eve
 | `state_snapshot` | The state as the harness sent it whole, such as ACP's stop reason and usage |
 | `request_id` | The child's open request, while `state` is `requires_action` |
 | `capabilities` | What a caller may do to the child now: `cancel` ([`entity_cancel`](/protocol/schema#entity_cancel) with `entity: "subagent"`) and `message` (`thread_send` to the child). Absent means neither. They can change while the child lives |
+| `orphaned` | `true` when the parent turn was interrupted while this non-cancellable child kept running |
 
 The rules:
 
 - A child is announced by its row on the parent before any event of its own is stored.
 - A child's permission request is a `request` on the child's stream, and only there. So that a caller watching only the parent cannot miss it, the parent's row moves to `requires_action` and names the request. The caller answers with `request_answer({ thread: <child>, request_id, option_id })`, and the row goes back to `running`.
 - A child still working when the parent's turn ends stays `running`; the row is upserted again in the turn that sees it change.
+- Interrupting the parent sends cancel (`session/cancel` on ACP) to every active cancellable child (ending its row `cancelled`) and marks every active non-cancellable child `orphaned: true` on the parent's stream while keeping its thread link and status.
 - The child's thread view carries `subagent: { parent_thread, parent_turn_id, tool_call_id?, native_id }`. Reading a child needs no new call: `thread_read`, `events` and `subscribe` take its thread id. Each stretch of the child's work, from `running` to its next `idle` or end, is one turn of the child.
 - `thread_send` to a child is refused `unsupported` unless the child offers `message`. No harness the reference host drives offers it today.
 - A host never makes a `subagent` row up from text. A harness that reports nothing about its children has no rows; the tool call that launched the child is all there is.

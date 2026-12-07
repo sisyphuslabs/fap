@@ -250,6 +250,8 @@ The omo CLI can only stop a session. With a matching local turn id it sends noth
 
 An interrupted turn whose process doesn't stop within `OMO_HARNESS_KILL_AFTER_MS` (default 10000) has its process group killed.
 
+Interrupting a turn also cascades to active subagents: every active cancellable child receives cancel (`session/cancel` on ACP) so its row ends `cancelled`, while every active non-cancellable child keeps its thread link and status and is marked `orphaned: true` on the parent's stream.
+
 ### Abort flow
 
 <img className="block dark:hidden" src="/images/diagrams/steering-2-light.svg" alt="Diagram: Abort flow" />

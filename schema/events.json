@@ -1153,6 +1153,9 @@
         "request_id": {
           "type": "string"
         },
+        "orphaned": {
+          "type": "boolean"
+        },
         "capabilities": {
           "type": "object",
           "properties": {
