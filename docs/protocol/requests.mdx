@@ -73,6 +73,8 @@ const created = await fap.thread_create({
 | `options` | list | no | For a permission: `{ option_id, name, option_kind }`, where `option_kind` is `allow_once`, `allow_always`, `reject_once` or `reject_always`. |
 | `schema` | object | no | For a form elicitation: the JSON Schema of the answer. |
 | `url` | string | no | For a URL elicitation: the page the person opens. |
+| `digest` | string | no | SHA-256 digest of the bounded, sanitized pending request. |
+| `unshowable` | object | no | `{ path, reason }` recorded when a request field exceeded display bounds and was replaced rather than logged raw. |
 | `blocking` | boolean | yes | `true` when the agent waits on the answer. |
 | `deadline` | string | no | When the fallback answers, as an ISO 8601 time. Absent under `"wait"`. |
 | `fallback` | object | no | What answers at the deadline: `{ actor: "preset", preset, answer }`. |
@@ -111,6 +113,7 @@ await fap.request_answer({ thread: "tidy-readme", request_id: "r1", option_id: "
 | `option_id` | string | no | For a permission: the option chosen. |
 | `answer` | any JSON | no | For a request without options: the answer. For an elicitation, `{ action, content? }`: `action` is `accept`, `decline` or `cancel`. The host passes `content` to the agent as given and does not check it against the request's `schema`. A caller's answer, a decline included, resolves the request `answered`. |
 | `comment` | string | no | Text the agent reads with the answer. A rejection with a comment is how a person says no and why. |
+| `digest` | string | no | Optional SHA-256 digest from the pending `request`; a mismatch is refused `invalid_arguments` with reason `request_digest_mismatch`. |
 | `all_scope` | boolean | no | Reach a thread of another workspace. |
 
 The call's access level is `operate`. It answers once the runner has settled the answer, or with a refusal.

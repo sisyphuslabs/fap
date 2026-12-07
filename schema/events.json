@@ -1244,6 +1244,25 @@
         "url": {
           "type": "string"
         },
+        "digest": {
+          "type": "string"
+        },
+        "unshowable": {
+          "type": "object",
+          "required": [
+            "path",
+            "reason"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "blocking": {
           "type": "boolean"
         },

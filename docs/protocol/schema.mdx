@@ -5,7 +5,7 @@ description: "Every FAP v1 operation and its parameters, from the reference regi
 
 An op is one call a caller can make, such as `thread_create`. This page lists every op of FAP v1 with its parameters. The pages named under each op describe what it answers.
 
-The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/fa6b8ff/scripts/src/ops/index.ts) at commit `fa6b8ff`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
+The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/bfd36af/scripts/src/ops/index.ts) at commit `bfd36af`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
 
 ## How to read this page
 
@@ -13,7 +13,7 @@ Every op answers `{ kind: "ok", ... }` or `{ kind: "error", error: { code, messa
 
 A few rules hold for every op.
 
-- A parameter is required only where the Required column says `yes`. A parameter given as `null` counts as left out.
+- A parameter is required only where the Required column says `yes`. A parameter given as `null` counts as left out unless its schema accepts `null`.
 - An unknown parameter is refused with `invalid_arguments`, and `details.accepted` lists the names the op takes. `install` is the one exception: it drops a name it doesn't know.
 - An op may refuse more than its schema says. `thread_create` without `harness` is the main case. Bounded numbers carry their bounds: `wait_ms` is an integer from 1 to 600000 on `thread_read` and `thread_close`, `max_bytes` an integer from 1 to 1048576, and `from_seq` an integer of at least 0, each as `type`, `minimum` and `maximum`. A value outside them answers `invalid_arguments`, such as `wait_ms must be an integer from 1 to 600000.`
 - `thread` in an answer has one of two shapes. It's the thread view, an object, in the answers that describe a thread: `thread_create`, `thread_read`, `thread_rename`, `thread_set_model` and `thread_set_reasoning`. It's the thread's id, a string, in receipts and in the answers of `thread_interrupt`, `thread_retract` and `thread_close`.
@@ -50,7 +50,7 @@ Six ops take an `idempotency_key`: `thread_create`, `thread_send`, `thread_retra
 | [`thread_read`](#thread_read) | read | read | Read a thread. |
 | [`thread_rename`](#thread_rename) | operate | write | Change a thread's name or alias. |
 | [`thread_config_get`](#thread_config_get) | read | read | Read the config options a thread's agent offers, with their values. |
-| [`thread_config_set`](#thread_config_set) | operate | read | Set one of a thread's agent config options; it applies from the next turn. |
+| [`thread_config_set`](#thread_config_set) | operate | read | Set or release (`value: null`) one of a thread's agent config options; applies from the next turn. |
 | [`request_answer`](#request_answer) | operate | write | Answer a pending request. |
 | [`harnesses`](#harnesses) | read | read | List harnesses and available surfaces. |
 | [`models`](#models) | read | read | List a harness's models. |
@@ -68,7 +68,7 @@ A few words in the descriptions need a gloss. A harness is an agent as the host 
 
 omo-harness is the reference host, but any program can be a FAP host. This section says which parts a second host has to implement and which it may leave out. A caller learns what a host offers from the `ops` list its `hello` answers and from each harness's `capabilities` in `harnesses()`, so a host that leaves something out says so there and never fails silently.
 
-The reference host also lists `lane_send`, `lane_accept`, `lane_report`, `lane_keep`, `lane_clean`, `lane_env_check`, `lane_versions` and `writes_handoff` in its `ops`: they coordinate agents within omo-harness and are not part of FAP, so this page doesn't describe them ([fap#9](https://github.com/sisyphuslabs/fap/issues/9)).
+The reference host also lists eight host-specific coordination ops in its `ops` (`lane_send`, `lane_accept`, `lane_report`, `lane_keep`, `lane_clean`, `lane_env_check`, `lane_versions`, `writes_handoff`): settled as omo-harness extensions outside FAP ([fap#9](https://github.com/sisyphuslabs/fap/issues/9)), so this page doesn't describe them.
 
 | Part | A host must | A host may leave it out by |
 |---|---|---|
@@ -254,6 +254,7 @@ It answers `{ thread, request_id, outcome: "answered" }` once the runner has set
 | `option_id` | string |  | The option chosen, for a request with options. |
 | `answer` | any JSON |  | The answer to a request without options. |
 | `comment` | string |  | Said to the harness beside the answer. |
+| `digest` | string |  | SHA-256 digest of the pending request shown to the approver. |
 
 ## thread_list
 
@@ -300,7 +301,7 @@ It answers `{ thread }`, the thread view. See [Thread setup](/protocol/thread-se
 
 Read the config options a thread's agent offers, with their values.
 
-It answers `{ thread, options, pending }`. See [Thread setup](/protocol/thread-setup#configuration).
+It answers `{ thread, options, held }`. See [Thread setup](/protocol/thread-setup#configuration).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -309,16 +310,16 @@ It answers `{ thread, options, pending }`. See [Thread setup](/protocol/thread-s
 
 ## thread_config_set
 
-Set one of a thread's agent config options; it applies from the next turn.
+Set or release (`value: null`) one of a thread's agent config options; applies from the next turn.
 
-It answers `{ thread, options, pending }`, the value applying from the next turn. See [Thread setup](/protocol/thread-setup#configuration).
+It answers `{ thread, options, held }`, the value applying from the next turn. See [Thread setup](/protocol/thread-setup#configuration).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `thread` | string | yes | Id, name, alias, or &lt;device&gt;/&lt;whole id&gt;. |
 | `all_scope` | boolean |  | Reach every workspace's threads. |
 | `config_id` | string | yes | An option's id, as thread_config_get lists it. |
-| `value` | string or boolean | yes | A select option's value id, or true or false for a boolean option. |
+| `value` | string, boolean or null | yes | A select option's value id, true or false for a boolean option, or null to release a held value. |
 
 ## harnesses
 
