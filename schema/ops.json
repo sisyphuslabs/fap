@@ -1093,6 +1093,10 @@
             "type": "boolean",
             "description": "Add each row's sign-in state."
           },
+          "harness": {
+            "type": "string",
+            "description": "A harness id, as harnesses lists them."
+          },
           "refresh": {
             "type": "boolean",
             "description": "Ask the harness again, past the cache."
