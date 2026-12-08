@@ -152,7 +152,7 @@ The built-in harnesses ship with the host, and their rows have `origin: "builtin
 | `usage` | `tokens`, `tokens+cost` or `none` | no | What the agent's `usage` frames carry. Defaults to `tokens`. |
 | `env` | object of strings | no | Extra environment for the agent. |
 
-A file that fails these checks appears under `rejected`, and its reason names the field at fault.
+A file that fails these checks appears under `rejected`, and its reason names the field at fault. See [Loading spec files safely](/examples/spec-files#loading-spec-files-safely) for host hardening recommendations around relative paths, interpreter flags and `env` isolation.
 
 ## Creating a thread
 

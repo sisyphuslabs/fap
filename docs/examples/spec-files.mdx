@@ -78,6 +78,16 @@ A spec that loaded is a row with `origin: "external"`, and `available` says whet
 
 A thread is pinned to the spec file it was created with. If you edit or remove the file, calls on that thread answer `driver_changed`, so restore the file or create a new thread.
 
+## Loading spec files safely
+
+A spec file tells the host which command and environment to spawn. Hosts that load external spec files should harden loading and launch:
+
+- **Anchor relative paths to the spec directory.** Resolve a relative `command[0]` — and a relative script path passed to an interpreter such as `bun`, `node`, `deno`, `python3`, `bash` or `sh` — against the spec file's folder, never the caller's `cwd`, so a thread's working directory cannot shadow the agent binary or script.
+- **Reject inline-code interpreter flags.** When `command[0]` is a known interpreter, reject flags that run inline code or subcommands (such as `-e`, `-c`, `-m`, `-p`, `--eval`, `--print`, `eval`, `exec`, `run` or `x`) so a spec names a concrete executable or script file.
+- **Pin the spec digest per thread.** Record a digest (such as SHA-256) of the spec file when a thread is created and refuse later turns with `driver_changed` if the file changes or disappears.
+- **Isolate and redact `env`.** Start from a minimal host environment allowlist, strip any `FAP_*` keys (case-insensitively) from `spec.env` before injecting the host's own `FAP_*` variables, and redact `spec.env` values from captured stderr and error messages.
+- **Keep discovery separate from grants.** Listing a spec file in `harnesses()` does not need to grant every caller permission to start it; hosts with per-caller grants can require explicit approval before an external spec is callable.
+
 ## A TypeScript driver
 
 When a spec file isn't enough, a `<id>.ts` file in the same folder can export `driver(kit)`. It's built with `kit.rpcDriver`, which runs one process per runner, or `kit.printDriver`, which runs one process per turn.
