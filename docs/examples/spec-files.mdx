@@ -57,7 +57,7 @@ The `acp` block lists the ACP versions offered and maps each permission preset t
 | `steer` | | `true` or `false`. Says the agent answers `steer` frames. Always false over a terminal |
 | `resume` | | `true` or `false`. Says the agent can continue an earlier conversation. It sends a `session` frame during a turn, and the next process gets that id back in the `FAP_SESSION` environment variable |
 | `usage` | | What the agent's `usage` frames carry: `tokens` (the default), `tokens+cost` or `none` |
-| `env` | | Extra environment variables for the agent, an object of strings |
+| `env` | | Extra environment variables for the agent, an object of strings. In `env` values a host expands a leading `~` and every `${NAME}` from its own environment when it loads the spec; a name it does not set stays as written. A value a caller hands over is never read for this, so a caller cannot steer a spec's variables (`HOME` among them) through it. Only `env` values are expanded; `command` paths follow [Loading spec files safely](#loading-spec-files-safely). |
 | `acp` | | For `wire: "acp"` only: `versions`, `presets`, `reasoning` and `fs`, as [The ACP wire](/protocol/acp-wire#the-spec-file) lists them |
 
 Only switch on `steer` and `resume` when the agent really supports them. A capability that's on but fails at runtime is a bug that callers will hit.
