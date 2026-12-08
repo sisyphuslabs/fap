@@ -315,7 +315,7 @@ A `turn_ended` with a status outside that list ends the turn as `error`, with th
 
 A failed `tool_end` (`failed: true`) counts in the turn's `failures`. It doesn't fail the turn.
 
-A spec file that won't load isn't an error answer either. It shows up under `rejected` in `harnesses()`, with a reason naming the field, such as `FAP spec: fap: must be 1` or `FAP spec: wire: one of fap, terminal`.
+A spec file that won't load isn't an error answer either. It shows up under `rejected` in `harnesses()`, with a reason naming the field, such as `FAP spec: fap: must be 1` or `FAP spec: wire: one of fap, terminal, acp`.
 
 <img className="block dark:hidden" src="/images/diagrams/errors-4-light.svg" alt="Diagram: a turn the agent ends as error" />
 <img className="hidden dark:block" src="/images/diagrams/errors-4-dark.svg" alt="Diagram: a turn the agent ends as error" />

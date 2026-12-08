@@ -362,7 +362,7 @@ When `response` is missing, the answer is the turn's `assistant` texts joined in
 
 A status the host doesn't know ends the turn as `error`, with the message `the agent ended the turn with status "<status>"`. A process that exits before it sends `turn_ended` also ends the turn as `error`. The response is then empty, and the message reads `the harness exited with code <n> before the turn settled`, followed by the process's stderr when it wrote any.
 
-An agent writes nothing more for a turn after its `turn_ended`, and nothing at all until the next `prompt`. A line that arrives late is taken as part of the next turn, and a second `turn_ended` ends that turn early with whatever it carries.
+An agent writes nothing more for a turn after its `turn_ended`, and nothing at all until the next `prompt`. The host drops a late line that arrives before the next prompt's ack. An agent that may write after `turn_ended` should tag its frames with `turn_id`, so the host drops a late frame even after the next prompt's ack.
 
 ### State and stop reasons
 
