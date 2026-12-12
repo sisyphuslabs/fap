@@ -374,6 +374,7 @@ A complete agent fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs
 ## Open questions
 
 - Whether a turn stays first-class or is derived from state and messages.
+- Whether `permission_preset` should gain a dedicated interactive preset (such as `ask`) for human-in-the-loop UI hosts, distinct from `read-only` (which declines every request automatically under `requests: "preset"`). Today an interactive host reports its safest preset with `requests: "wait"` and has no standard preset name that means "prompt a person for every approval."
 
 Three earlier questions are answered.
 

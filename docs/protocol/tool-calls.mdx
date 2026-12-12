@@ -205,7 +205,7 @@ The preset is one of `full-access`, `auto`, `accept-edits` or `read-only`. What 
 | Spec file with `wire: "acp"` | The spec maps each preset it offers to the agent's own mode or option. The agent's permission requests become [requests](/protocol/requests), which a caller or the preset answers, and the host declares file writes and terminals only under a preset that allows them. |
 | Built-in driver | The driver maps the preset to the agent's own permission mode, and the host answers whatever the agent still asks, as below. |
 
-The rest of this section is about built-in drivers. A runner, the host process that drives a thread's turns, has no human to ask. When the agent raises an approval or a question, the thread's preset answers it at once. The request is one of five kinds: `command`, `file_change`, `permission`, `question` or `other`.
+The rest of this section is about unattended runs where a runner has no human to ask. When the agent raises an approval or a question under `requests: "preset"`, the thread's preset answers it at once. The request is one of five kinds: `command`, `file_change`, `permission`, `question` or `other`. (An interactive host that keeps a person in the loop pairs the harness's ordinary mode with `requests: "wait"`, as [Requests](/protocol/requests#the-threads-requests-setting) describes.)
 
 | Preset | Requests the host allows |
 |---|---|
