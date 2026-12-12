@@ -140,7 +140,7 @@ New to FAP? Read the [Introduction](docs/get-started/introduction.mdx), then bui
 
 ## Reference implementation
 
-[fap-drivers](https://github.com/sisyphuslabs/fap-drivers) is the reference host. It runs agents such as Claude Code and Codex through FAP. The docs describe it at commit `e00a0e4`, and every source link points at that commit.
+[fap-drivers](https://github.com/sisyphuslabs/fap-drivers) is the reference host. It runs agents such as Claude Code and Codex through FAP. The docs describe it at commit `e00a0e4`, and every source link points at that commit. The implementation was renamed after that commit, and these pages use the current names. In the linked source you will still see the old ones: `omo-harness` for `fap-drivers`, `OMO_HARNESS_*` for `FAP_DRIVERS_*` (`OMO_HARNESS_DRIVERS` for `FAP_DRIVERS_PATH`), and `~/.config/omo-harness` and `~/.local/state/omo-harness` for the `fap-drivers` folders.
 
 ## License
 
