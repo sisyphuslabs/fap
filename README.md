@@ -5,7 +5,7 @@ One protocol for running coding agents in the background, on this machine or ano
 
 [![Spec](https://img.shields.io/badge/spec-v1-0b7285)](docs/protocol/overview.mdx)
 [![Status](https://img.shields.io/badge/status-draft-orange)](docs/protocol/roadmap.mdx)
-[![Reference implementation](https://img.shields.io/badge/reference-omo--harness-1f6feb)](https://github.com/sisyphuslabs/omo-harness-skill)
+[![Reference implementation](https://img.shields.io/badge/reference-fap--drivers-1f6feb)](https://github.com/sisyphuslabs/fap-drivers)
 [![Runtime](https://img.shields.io/badge/bun-%E2%89%A51.4-black)](https://bun.sh)
 
 [Introduction](docs/get-started/introduction.mdx) · [Architecture](docs/get-started/architecture.mdx) · [Protocol](docs/protocol/overview.mdx) · [Schema](docs/protocol/schema.mdx) · [Examples](docs/examples/minimal-agent.mdx)
@@ -31,12 +31,12 @@ FAP borrows ACP's ideas where they fit and tracks every stable ACP row in a [cov
 
 ## 30-second example
 
-The example needs [Bun](https://bun.sh) 1.4 or newer and the reference host, [omo-harness](https://github.com/sisyphuslabs/omo-harness-skill), linked at the path the SDK is imported from:
+The example needs [Bun](https://bun.sh) 1.4 or newer and the reference host, [fap-drivers](https://github.com/sisyphuslabs/fap-drivers), linked at the path the SDK is imported from:
 
 ```sh
-gh repo clone sisyphuslabs/omo-harness-skill ~/.omo-harness-skill-src
-mkdir -p ~/.agents/skills ~/.config/omo-harness/drivers
-ln -sfn ~/.omo-harness-skill-src ~/.agents/skills/omo-harness
+gh repo clone sisyphuslabs/fap-drivers ~/.fap-drivers-skill-src
+mkdir -p ~/.agents/skills ~/.config/fap-drivers/drivers
+ln -sfn ~/.fap-drivers-skill-src ~/.agents/skills/fap-drivers
 ```
 
 Write an agent in one file, `echo.ts`. It reads one JSON object per line (a frame) on stdin and writes frames on stdout:
@@ -56,7 +56,7 @@ for await (const line of console) {
 }
 ```
 
-Describe it with a spec file, `~/.config/omo-harness/drivers/echo.json`. The host reads every spec file in that folder and lists each agent it finds in `harnesses()`. Put the real path to `echo.ts` in `command`:
+Describe it with a spec file, `~/.config/fap-drivers/drivers/echo.json`. The host reads every spec file in that folder and lists each agent it finds in `harnesses()`. Put the real path to `echo.ts` in `command`:
 
 ```json
 { "fap": 1, "id": "echo", "label": "Echo", "wire": "fap", "command": ["bun", "/path/to/echo.ts"] }
@@ -65,7 +65,7 @@ Describe it with a spec file, `~/.config/omo-harness/drivers/echo.json`. The hos
 Call it from any Bun script. `harness` is the spec's `id`, and `made.thread.thread` is the new thread's id:
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 const made = await fap.thread_create({ harness: "echo", prompt: "hi" })
 const read = await fap.thread_read({ thread: made.thread.thread, wait_ms: 30_000 })
@@ -140,7 +140,7 @@ New to FAP? Read the [Introduction](docs/get-started/introduction.mdx), then bui
 
 ## Reference implementation
 
-[omo-harness](https://github.com/sisyphuslabs/omo-harness-skill) is the reference host. It runs agents such as Claude Code and Codex through FAP. The docs describe it at commit `6e35377`, and every source link points at that commit.
+[fap-drivers](https://github.com/sisyphuslabs/fap-drivers) is the reference host. It runs agents such as Claude Code and Codex through FAP. The docs describe it at commit `e00a0e4`, and every source link points at that commit.
 
 ## License
 

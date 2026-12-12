@@ -12,13 +12,13 @@ const made = await far.thread_create({ harness: "codex", prompt: "Run the full s
 
 A qualified address like `build-box/<thread>` needs the whole thread UUID. A bare selector, with no device in front, also accepts a unique prefix or a name.
 
-The other machine needs Bun and omo-harness at `~/.agents/skills/omo-harness`. `device(name).install()` puts it there.
+The other machine needs Bun and fap-drivers at `~/.agents/skills/fap-drivers`. `device(name).install()` puts it there.
 
 Most of this page describes what the SDK does for you. Read on from [Routes](#routes) to choose or debug how calls travel, and from [Pipe frames](#pipe-frames) to write a host or a transport of your own.
 
 ## A link is four functions
 
-Every call a client makes crosses a link, including a call on this machine. In code a link is the `Link` type, defined in [link.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/link.ts).
+Every call a client makes crosses a link, including a call on this machine. In code a link is the `Link` type, defined in [link.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/link.ts).
 
 ```ts
 type Link = {
@@ -43,7 +43,7 @@ That's the link object. A client's own `close()` closes the links it holds and l
 |---|---|---|
 | local | this machine | a function call in this process |
 | per-call (`exec`) | another machine over ssh or herdr-core | one remote command per call, with the JSON on stdin and the answer on stdout. A stream is a chain of short reads over herdr-core, or one live stream over ssh |
-| pipe | another machine over ssh, a command in `~/.config/omo-harness/links.json`, or a provider passed to `connect({ pipes })` | one long-lived JSON-RPC pipe per caller and machine, to `cli.ts link serve` there |
+| pipe | another machine over ssh, a command in `~/.config/fap-drivers/links.json`, or a provider passed to `connect({ pipes })` | one long-lived JSON-RPC pipe per caller and machine, to `cli.ts link serve` there |
 
 herdr-core (`hc`) is a terminal multiplexer that can run a command on another machine. It hands back a command's output only once the command has exited, so it can't hold a pipe, and a machine reached only through it stays on the per-call route.
 
@@ -51,15 +51,15 @@ The route is chosen per caller before its first call to a machine and held for t
 
 Every route answers the same. Clause L22 of the link conformance kit runs one call sequence on all three routes and compares the answers once `details.link` is dropped.
 
-The choice follows this order, as described in [references/link.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md). ssh is the transport when `OMO_HARNESS_TRANSPORT=ssh` is set, or when `ssh` is on `PATH` and `hc` isn't.
+The choice follows this order, as described in [references/link.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md). ssh is the transport when `FAP_DRIVERS_TRANSPORT=ssh` is set, or when `ssh` is on `PATH` and `hc` isn't.
 
 | Step | Condition | Route |
 |---|---|---|
-| 1 | `OMO_HARNESS_LINK=exec` | per-call |
+| 1 | `FAP_DRIVERS_LINK=exec` | per-call |
 | 2 | a provider passed to `connect({ pipes })` answers for the machine | pipe |
 | 3 | `links.json` names a command for the machine | pipe |
 | 4 | ssh is the transport | pipe over ssh |
-| 5 | none of the above | per-call over herdr-core, or `unsupported` with reason `no_pipe` under `OMO_HARNESS_LINK=pipe` |
+| 5 | none of the above | per-call over herdr-core, or `unsupported` with reason `no_pipe` under `FAP_DRIVERS_LINK=pipe` |
 
 A pipe is chosen by opening it and asking `hello`. A valid answer selects it, and any other failure to open the pipe fails the call without trying another route.
 
@@ -74,7 +74,7 @@ sequenceDiagram
   participant S as Route selection
   participant H as Host (link serve)
   C->>S: first call to build-box
-  S->>S: check OMO_HARNESS_LINK, pipes, links.json, ssh
+  S->>S: check FAP_DRIVERS_LINK, pipes, links.json, ssh
   S->>H: open pipe
   S->>H: hello { versions: [1] }
   alt valid hello answer
@@ -91,7 +91,7 @@ sequenceDiagram
 
 ## Pipe frames
 
-The pipe route speaks JSON-RPC 2.0, one object per line. The frames are defined in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+The pipe route speaks JSON-RPC 2.0, one object per line. The frames are defined in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
 | Frame | Sent by | Params | Answer |
 |---|---|---|---|
@@ -139,7 +139,7 @@ The answer is the `hello` call's answer without `kind`.
 | `result.access` | string | yes | The host's access ceiling: `read`, `operate` or `full`. |
 | `result.preset_ceiling` | string | yes | The most permissive preset a thread there may run with: `read-only`, `accept-edits`, `auto` or `full-access`. |
 | `result.host_id` | string | no | The id the host keeps in `<state_dir>/host.json`. Absent from an older host that predates it. |
-| `result.skill_head` | string | no | The commit the host's omo-harness checkout is at. |
+| `result.skill_head` | string | no | The commit the host's fap-drivers checkout is at. |
 
 The caller keeps both in its record of the machine and refuses, before anything is sent, a call whose op needs more access than `access`, or a `thread_create` that names a preset above `preset_ceiling` (or names `extra_args` or `checks` while it is below `full-access`). The refusal is `scope_denied` with `details.reason` `access_ceiling` or `preset_ceiling` and `details.device`, and it changed nothing. The host checks every call again on arrival, so a caller whose record is out of date gets the same refusal from the host. [Schema](/protocol/schema#host-ceilings) describes the ceilings.
 
@@ -189,7 +189,7 @@ The remaining `ok` fields are the op's own and depend on the op.
 
 ### Error reply
 
-An error reply is used only for two cases, set by `ERROR_REPLY` in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+An error reply is used only for two cases, set by `ERROR_REPLY` in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
 ```json
 {"jsonrpc":"2.0","id":3,"error":{"code":2,"message":"The host had said goodbye and ran none of this request: send it on a fresh pipe."}}
@@ -311,7 +311,7 @@ The kind's own fields are `model` on `turn_started`; `name`, `content` and `fail
 
 The host sends `end` with an error for a refusal of its own, such as a thread it can't find. A subscription to such a thread is still answered `{ sub }` first, and the `end` follows without waiting for credit. Failures of the pipe itself (`link_closed`, `cursor_unknown`, an unanswered call) are made on the caller's side and never travel in a frame.
 
-The file [frames.ndjson](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/fixtures/link/frames.ndjson) holds a line of every frame kind, the error reply and an `end` with an error.
+The file [frames.ndjson](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/fixtures/link/frames.ndjson) holds a line of every frame kind, the error reply and an `end` with an error.
 
 ## Call flow
 
@@ -426,7 +426,7 @@ sequenceDiagram
 
 ## When a call fails
 
-A failed remote call says whether it can have run. The phases are defined in [outcome.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/outcome.ts).
+A failed remote call says whether it can have run. The phases are defined in [outcome.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/outcome.ts).
 
 `device_unavailable` carries `details.link: { phase, route }`. `not_reached` means nothing happened, so it's safe to retry; `unanswered` means the call may have run, so read the target back before sending again.
 
@@ -465,9 +465,9 @@ sequenceDiagram
 | `device_unavailable`, reason `cursor_unknown` | A subscription was lost before its cursor came back | It named no start of its own | Subscribe again with `from_seq`, `from_turn` or `replay`. |
 | `device_unavailable`, reason `aborted` | The caller's signal or its client's `close()` stopped the call | The caller asked to stop | A write stopped after its line went out is answered as `delivery_unknown`; read the thread. |
 | `device_unavailable`, reason `link_closed` | A call, `hello` or subscription comes after `close()` | The link is closed | Call again through a link that's open; its route is chosen again. |
-| `unsupported`, reason `link_version` | The far end speaks another link version | No shared version in `hello` | Update omo-harness on both machines. |
+| `unsupported`, reason `link_version` | The far end speaks another link version | No shared version in `hello` | Update fap-drivers on both machines. |
 | `unsupported`, reason `link_serve_missing` | The host there has no `link serve` and the per-call route may not serve it | It predates the pipe route | Run `device(name).install()`, then call again. |
-| `unsupported`, reason `no_pipe` | `OMO_HARNESS_LINK=pipe` and no pipe can be held | No provider, `links.json` entry or ssh reaches it | Pass a provider, configure `links.json`, use ssh, or unset `OMO_HARNESS_LINK`. |
+| `unsupported`, reason `no_pipe` | `FAP_DRIVERS_LINK=pipe` and no pipe can be held | No provider, `links.json` entry or ssh reaches it | Pass a provider, configure `links.json`, use ssh, or unset `FAP_DRIVERS_LINK`. |
 | `unsupported`, reason `links_invalid` or `program_missing` | `links.json` can't be read, or its program isn't on `PATH` | The configuration is wrong | Fix the entry, or install the program. |
 | `unsupported`, reason `env_not_private` | A client made with `connect({ env })` meets a pipe that isn't private | Handed values would leave the machine's pipe | Connect without `env`, or use a private pipe. |
 | `unsupported`, with `details.op` and `details.host_revision` | The op isn't in the host's `hello.ops` | The host there is older. `host_revision` is `null` when the host reported no commit | Run `device(name).install()`. |
@@ -494,24 +494,24 @@ Unknown fields are refused too. Each frame's params accept only their listed key
 
 An op the host doesn't list in `hello.ops` is refused before it's sent, with `details.host_revision` naming the host's commit.
 
-The agent wire to a harness has its own version, `fap: 1` in its `hello` frame and `FAP_VERSION=1` in the launch environment, as defined in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
+The agent wire to a harness has its own version, `fap: 1` in its `hello` frame and `FAP_VERSION=1` in the launch environment, as defined in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts).
 
 ## Worked example: a thread on another machine over a pipe
 
-This example follows the device create in [references/fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md). Every frame below is built by `encode` in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+This example follows the device create in [references/fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md). Every frame below is built by `encode` in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
-First, give the machine a pipe command in `~/.config/omo-harness/links.json`.
+First, give the machine a pipe command in `~/.config/fap-drivers/links.json`.
 
 ```json
 {
-  "build-box": { "pipe": ["ssh", "-p", "2222", "build-box", "$HOME/.bun/bin/bun $HOME/.agents/skills/omo-harness/scripts/cli.ts link serve"] }
+  "build-box": { "pipe": ["ssh", "-p", "2222", "build-box", "$HOME/.bun/bin/bun $HOME/.agents/skills/fap-drivers/scripts/cli.ts link serve"] }
 }
 ```
 
 Then create the thread and follow it.
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 const far = fap.device("build-box")
 const made = await far.thread_create({ harness: "codex", prompt: "Run the full suite" })
@@ -551,6 +551,6 @@ The host answers each by id. The thread view and the receipt are cut short.
 
 The trace leaves out the turn's other events, `seq` 1 to 5, between the cursor and `turn_ended`. [Link frames](/examples/link-frames) shows a whole session as it was captured.
 
-The test [link-provider.test.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/link-provider.test.ts) runs this flow with an in-memory pipe whose far end is a link server on a second state folder. It creates, sends to, follows and closes a thread with neither `ssh` nor `hc` on `PATH`.
+The test [link-provider.test.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/link-provider.test.ts) runs this flow with an in-memory pipe whose far end is a link server on a second state folder. It creates, sends to, follows and closes a thread with neither `ssh` nor `hc` on `PATH`.
 
 <Note>Planned. A relay route through omo's account relay, and a WebSocket route. Both slot in as route providers without changing calls, events or callers.</Note>

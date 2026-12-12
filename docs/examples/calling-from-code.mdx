@@ -10,7 +10,7 @@ It uses the `claude` harness, so it needs Claude Code installed and signed in on
 Every call answers `{ kind: "ok", ... }` or `{ kind: "error", error: { code, message, next_action?, details? } }` and doesn't throw for a refusal. The script checks `kind` after the create and, to stay short, trusts the calls after it.
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 
 // One key per piece of work. A create repeated with the same key answers the first thread,
@@ -64,5 +64,5 @@ The calls are described in [Thread setup](/protocol/thread-setup), [Prompt turn]
 
 ```sh
 echo '{"harness":"claude","prompt":"Summarize README.md"}' |
-  bun ~/.agents/skills/omo-harness/scripts/cli.ts call thread_create
+  bun ~/.agents/skills/fap-drivers/scripts/cli.ts call thread_create
 ```

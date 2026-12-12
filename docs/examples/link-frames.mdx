@@ -5,7 +5,7 @@ description: "A pipe session, line by line"
 
 This page shows what a caller and a host on another machine send each other over the pipe route, the route that keeps one pipe open to that machine. You don't write these frames when you use the SDK, because `device(name)` sends them for you. They matter when you write a host, a pipe provider or a tool that reads a trace.
 
-The pipe is one long-lived connection to `cli.ts link serve` on the other machine. Every frame is a JSON-RPC 2.0 object on its own line, as defined in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+The pipe is one long-lived connection to `cli.ts link serve` on the other machine. Every frame is a JSON-RPC 2.0 object on its own line, as defined in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
 ## The session
 
@@ -60,4 +60,4 @@ Beside the op's own parameters, a `call` frame carries facts about the caller. T
 
 On `subscribe`, `selector` is optional.
 
-A line of every frame kind, error reply included, is in [`frames.ndjson`](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/fixtures/link/frames.ndjson). [Other machines](/protocol/link#pipe-frames) has a table for each frame.
+A line of every frame kind, error reply included, is in [`frames.ndjson`](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/fixtures/link/frames.ndjson). [Other machines](/protocol/link#pipe-frames) has a table for each frame.

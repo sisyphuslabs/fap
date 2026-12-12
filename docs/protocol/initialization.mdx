@@ -5,7 +5,7 @@ description: "The hello handshake on both wires"
 
 Two of FAP's wires open with a handshake called `hello`. On the agent wire, the host greets each agent process it starts. On the link, a caller greets a host on another machine before it sends that host any call.
 
-This page covers both handshakes. Read the first half if you're writing an agent, and the second if you're calling another machine. Turns, calls and events after the handshake are described on the sibling pages, and the full wire is in [references/fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md) and [references/link.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md).
+This page covers both handshakes. Read the first half if you're writing an agent, and the second if you're calling another machine. Turns, calls and events after the handshake are described on the sibling pages, and the full wire is in [references/fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md) and [references/link.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md).
 
 ## Agent wire
 
@@ -85,7 +85,7 @@ sequenceDiagram
 
 ### The spec file that declares an agent
 
-The host only sends `hello` to an agent that a spec file declares. A spec is a `<id>.json` file in `~/.config/omo-harness/drivers/` or in a folder named by `OMO_HARNESS_DRIVERS`.
+The host only sends `hello` to an agent that a spec file declares. A spec is a `<id>.json` file in `~/.config/fap-drivers/drivers/` or in a folder named by `FAP_DRIVERS_PATH`.
 
 ```json
 { "fap": 1, "id": "my-agent", "label": "My agent", "wire": "fap",
@@ -108,7 +108,7 @@ The host only sends `hello` to an agent that a spec file declares. A spec is a `
 
 An agent with `wire: "acp"` gets no `hello`. It speaks ACP, so the host opens it with ACP's own `initialize` instead, as [The ACP wire](/protocol/acp-wire#choosing-a-version) describes, and reads its capabilities from the answer.
 
-The checks are in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts). A file that fails them shows up under `rejected` in `harnesses()`, with a reason naming the field at fault, such as `FAP spec: fap: must be 1`. [Spec files](/examples/spec-files) walks through the fields.
+The checks are in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts). A file that fails them shows up under `rejected` in `harnesses()`, with a reason naming the field at fault, such as `FAP spec: fap: must be 1`. [Spec files](/examples/spec-files) walks through the fields.
 
 ## Link
 
@@ -116,7 +116,7 @@ A link is the connection a caller uses to reach a host. Before its first call to
 
 The SDK does this for you. You only see the handshake when it fails, as one of the errors [below](#errors).
 
-On the pipe route the link speaks JSON-RPC 2.0, one object per line. The frames are defined in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+On the pipe route the link speaks JSON-RPC 2.0, one object per line. The frames are defined in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
 ### hello request (caller to host)
 
@@ -153,9 +153,9 @@ The reply's `result` is the `hello` call's answer without `kind`.
 | `result.preset_ceiling` | string | yes | the most permissive preset a thread there may run with |
 | `result.host_id` | string | no | the id kept in `<state_dir>/host.json`; absent from an older host that predates it |
 | `result.vocabularies` | list of numbers | no | the [event vocabularies](/protocol/events#vocabulary-2) its `events` serves, such as `[1, 2]`; absent from a host that serves only vocabulary 1 |
-| `result.skill_head` | string | no | the commit the host's omo-harness checkout is at |
+| `result.skill_head` | string | no | the commit the host's fap-drivers checkout is at |
 
-The `Hello` type is in [link.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/link.ts), and the op list comes from [catalog.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/ops/catalog.ts).
+The `Hello` type is in [link.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/link.ts), and the op list comes from [catalog.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/ops/catalog.ts).
 
 Both are the host's [ceilings](/protocol/schema#host-ceilings). A host whose owner set none reports `full` and `full-access`.
 
@@ -210,7 +210,7 @@ sequenceDiagram
 
 ### What the caller does with the answer
 
-A caller keeps what it learned in `<state_dir>/links/<device>.json`, where `<state_dir>` is its state folder, `~/.local/state/omo-harness` by default. It records `host_id` the first time and refreshes `ops`, `skill_head` and `checked_at` on every later `hello`.
+A caller keeps what it learned in `<state_dir>/links/<device>.json`, where `<state_dir>` is its state folder, `~/.local/state/fap-drivers` by default. It records `host_id` the first time and refreshes `ops`, `skill_head` and `checked_at` on every later `hello`.
 
 The per-call route sends one remote command per call instead of holding a pipe. On that route, a record older than ten minutes costs one `hello` before the next call.
 
@@ -237,13 +237,13 @@ sequenceDiagram
 
 ## Errors
 
-Every call answers `{ kind: "ok", ... }` or `{ kind: "error", error: { code, message, next_action?, details? } }`. Act on `next_action`, which names the call that fixes the problem. The codes are listed in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts), and the link failures in [outcome.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/outcome.ts).
+Every call answers `{ kind: "ok", ... }` or `{ kind: "error", error: { code, message, next_action?, details? } }`. Act on `next_action`, which names the call that fixes the problem. The codes are listed in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts), and the link failures in [outcome.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/outcome.ts).
 
 | Code | When | Why | What to do |
 |---|---|---|---|
 | `device_unavailable` (reason `hello_failed`) | The far end didn't answer `hello` | The pipe didn't start or its process ended, `hello` passed its 30 s deadline, or the answer wasn't a valid hello. Nothing was sent | Check the machine with `devices()`, update it with `device(name).install()`, call again |
-| `unsupported` (reason `link_version`) | The host offers only a link version the caller doesn't speak | The far end speaks another link version. Nothing was sent | Update omo-harness on both machines |
-| `unsupported` (reason `link_serve_missing`) | The host there has no `link serve` and `OMO_HARNESS_LINK=pipe` is set, or there's neither `hc` (herdr-core, a terminal multiplexer) nor `ssh` to fall back on | The per-call route may not serve it. Nothing was sent | Run `device(name).install()`, then call again |
+| `unsupported` (reason `link_version`) | The host offers only a link version the caller doesn't speak | The far end speaks another link version. Nothing was sent | Update fap-drivers on both machines |
+| `unsupported` (reason `link_serve_missing`) | The host there has no `link serve` and `FAP_DRIVERS_LINK=pipe` is set, or there's neither `hc` (herdr-core, a terminal multiplexer) nor `ssh` to fall back on | The per-call route may not serve it. Nothing was sent | Run `device(name).install()`, then call again |
 | `unsupported` (op not in `ops`) | A call names an op the host's `hello` didn't list | The host there is older; `details` gives `op` and `host_revision` | Run `device("<name>").install()` |
 | `unsupported` (answer to `hello`) | A host from before the handshake is asked `hello` | It has no handshake | Run `device("<name>").install()` |
 | `device_unavailable` (reason `host_changed`) | `hello` reports a host id other than the recorded one | Another machine answers to that name. Nothing was sent | Confirm the machine, remove `<state_dir>/links/<device>.json`, call again |
@@ -264,7 +264,7 @@ These fields carry a version.
 | `versions` | Link `hello` request params | the link versions the caller speaks, `[1]` |
 | `link` | Link `hello` answer | `1` |
 
-On the agent wire, the host ignores a stdout line that isn't JSON. The reducer in [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts) ignores a frame whose `type` it doesn't know and reads only the fields it names.
+On the agent wire, the host ignores a stdout line that isn't JSON. The reducer in [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts) ignores a frame whose `type` it doesn't know and reads only the fields it names.
 
 On the link, the rules are strict. A line that reads as none of the frames, or carries a key none of them has, is no frame, and the host closes the pipe on it.
 
@@ -276,9 +276,9 @@ A host from before the pipe route prints its usage on stderr, writes nothing on 
 
 ## Worked example
 
-This example attaches an agent and follows its first launch. The agent side mirrors [fake-fap.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/support/fake-fap.ts), the complete stand-in agent the generic FAP driver passes against.
+This example attaches an agent and follows its first launch. The agent side mirrors [fake-fap.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/support/fake-fap.ts), the complete stand-in agent the generic FAP driver passes against.
 
-First, save a spec as `~/.config/omo-harness/drivers/my-agent.json`:
+First, save a spec as `~/.config/fap-drivers/drivers/my-agent.json`:
 
 ```json
 { "fap": 1, "id": "my-agent", "label": "My agent", "wire": "fap",
@@ -288,7 +288,7 @@ First, save a spec as `~/.config/omo-harness/drivers/my-agent.json`:
 Then create a thread with a prompt:
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 const made = await fap.thread_create({ harness: "my-agent", prompt: "Reply with pong" })
 ```
@@ -311,10 +311,10 @@ To run the same thread on another machine, start from `fap.device("build-box")`.
 { "jsonrpc": "2.0", "id": 1, "result": { "link": 1, "ops": ["thread_create", "..."], "access": "full", "preset_ceiling": "full-access", "host_id": "..." } }
 ```
 
-Every frame is written by `encode` in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts) in one key order. [frames.ndjson](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/fixtures/link/frames.ndjson) holds a line of every frame kind, and conformance clause L01 checks that each round-trips.
+Every frame is written by `encode` in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts) in one key order. [frames.ndjson](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/fixtures/link/frames.ndjson) holds a line of every frame kind, and conformance clause L01 checks that each round-trips.
 
 To check the attachment, run the conformance kit against a stand-in, a test agent with the kit's hooks added. [A minimal agent](/examples/minimal-agent#check-it-with-the-conformance-kit) explains what a stand-in needs.
 
 ```sh
-bun ~/.agents/skills/omo-harness/scripts/conformance.ts --driver my-agent.json --binary my-stand-in.ts
+bun ~/.agents/skills/fap-drivers/scripts/conformance.ts --driver my-agent.json --binary my-stand-in.ts
 ```

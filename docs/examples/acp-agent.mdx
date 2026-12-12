@@ -5,11 +5,11 @@ description: "Attach an agent that speaks ACP and drive it through FAP"
 
 This walk-through attaches an agent that already speaks the Agent Client Protocol, checks what the host learned about it, and runs one turn with a permission request a caller answers. The [ACP wire](/protocol/acp-wire) page has every rule this page uses.
 
-The agent here is `my-agent`, started with `my-agent acp`. The stand-in agent the host's own tests use, [fake-acp.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/tests/support/fake-acp.ts), behaves the same way and can take its place.
+The agent here is `my-agent`, started with `my-agent acp`. The stand-in agent the host's own tests use, [fake-acp.ts](https://github.com/sisyphuslabs/fap-drivers/blob/master/scripts/tests/support/fake-acp.ts), behaves the same way and can take its place.
 
 ## 1. Write the spec file
 
-Save this as `~/.config/omo-harness/drivers/my-acp-agent.json`.
+Save this as `~/.config/fap-drivers/drivers/my-acp-agent.json`.
 
 ```json
 { "fap": 1, "id": "my-acp-agent", "label": "My agent over ACP", "wire": "acp",

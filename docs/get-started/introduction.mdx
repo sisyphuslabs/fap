@@ -17,7 +17,7 @@ These eight words appear on every page.
 |---|---|
 | Caller | The program that wants work done: a script, an orchestrator or another agent. |
 | Agent | The coding agent that does the work, such as Claude Code, Codex or a program you wrote. |
-| Host | The program between them. It starts agent processes, keeps threads and records what agents report. The reference host is [omo-harness](https://github.com/sisyphuslabs/omo-harness-skill). |
+| Host | The program between them. It starts agent processes, keeps threads and records what agents report. The reference host is [fap-drivers](https://github.com/sisyphuslabs/fap-drivers). |
 | Harness | An agent as the host lists it. Calls name an agent by its harness id, as in `harness: "claude"`. |
 | Thread | One conversation with one agent. |
 | Turn | One message to the agent and everything the agent does until it answers. Turns are numbered `t0001`, `t0002` and so on. |
@@ -45,7 +45,7 @@ agent < {"type":"assistant","text":"Fixed. The parser dropped the timezone."}
 agent < {"type":"turn_ended","status":"success"}
 ```
 
-Neither side needs code from the other. A caller never sees a frame, and an agent never sees a call. The frames are defined in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
+Neither side needs code from the other. A caller never sees a frame, and an agent never sees a call. The frames are defined in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts).
 
 ## Waiting without polling
 
@@ -65,9 +65,9 @@ A turn can run for seconds or for an hour. Every `thread_create` with a `prompt`
 The reference host needs [Bun](https://bun.sh) 1.4 or newer, on macOS or Linux. Nothing is built: Bun runs the TypeScript sources directly. Clone the host and link it at the path every example imports from.
 
 ```sh
-gh repo clone sisyphuslabs/omo-harness-skill ~/.omo-harness-skill-src
+gh repo clone sisyphuslabs/fap-drivers ~/.fap-drivers-skill-src
 mkdir -p ~/.agents/skills
-ln -sfn ~/.omo-harness-skill-src ~/.agents/skills/omo-harness
+ln -sfn ~/.fap-drivers-skill-src ~/.agents/skills/fap-drivers
 ```
 
 Then pick a starting point. [A minimal agent](/examples/minimal-agent) writes an agent in one file and runs a turn on it, with no account and no model. [Calling from code](/examples/calling-from-code) drives an agent you already have installed and signed in.

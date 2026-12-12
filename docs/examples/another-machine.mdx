@@ -9,10 +9,10 @@ To run a thread on another machine, start from `device(name)`. It returns a clie
 
 Your machine needs a way to reach the other one. The simplest is ssh. The device name is the ssh host, so an alias from `~/.ssh/config` works, and the login must not ask for a password.
 
-The other machine needs Bun and omo-harness at `~/.agents/skills/omo-harness`. You can put it there from your side.
+The other machine needs Bun and fap-drivers at `~/.agents/skills/fap-drivers`. You can put it there from your side.
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 console.log(await fap.device("build-box").install())
 ```
@@ -53,19 +53,19 @@ The difference matters for calls that change something. A write is never sent tw
 The SDK picks a route to each machine, in this order.
 
 1. A provider you passed to `connect({ pipes })`, as described below.
-2. A command configured for the machine in `~/.config/omo-harness/links.json`.
-3. ssh, when ssh is the transport. It is when `OMO_HARNESS_TRANSPORT=ssh` is set, or when `ssh` is on `PATH` and `hc` isn't.
+2. A command configured for the machine in `~/.config/fap-drivers/links.json`.
+3. ssh, when ssh is the transport. It is when `FAP_DRIVERS_TRANSPORT=ssh` is set, or when `ssh` is on `PATH` and `hc` isn't.
 4. herdr-core (`hc`), a terminal multiplexer that runs one remote command per call.
 
 The first three hold one pipe open to `cli.ts link serve` on the other machine, and every call rides it. A `links.json` entry covers a machine plain ssh doesn't reach as it is, such as one on another port.
 
 ```json
 {
-  "build-box": { "pipe": ["ssh", "-p", "2222", "build-box", "$HOME/.bun/bin/bun $HOME/.agents/skills/omo-harness/scripts/cli.ts link serve"] }
+  "build-box": { "pipe": ["ssh", "-p", "2222", "build-box", "$HOME/.bun/bin/bun $HOME/.agents/skills/fap-drivers/scripts/cli.ts link serve"] }
 }
 ```
 
-The full order and its edge cases are in [Other machines](/protocol/link#routes) and [link.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md).
+The full order and its edge cases are in [Other machines](/protocol/link#routes) and [link.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md).
 
 ## Your own transport
 
@@ -93,4 +93,4 @@ A provider follows three rules.
 - For a machine it doesn't serve, `open` resolves to `undefined`. While the route is being chosen, that passes the choice on to the next option. On a later open it fails the call with `device_unavailable` and reason `not_served`, before anything is written.
 - Set `private: true` only when the pipe reaches that one machine alone. A client made with `connect({ env })` hands its values to the far end inside the call frames, so it refuses a pipe that isn't private, with `unsupported` and reason `env_not_private`.
 
-The tests in [link-provider.test.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/link-provider.test.ts) run the full link kit through such a provider, and [Link frames](/examples/link-frames) shows what travels on the pipe.
+The tests in [link-provider.test.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/link-provider.test.ts) run the full link kit through such a provider, and [Link frames](/examples/link-frames) shows what travels on the pipe.

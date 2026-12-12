@@ -3,7 +3,7 @@ title: "Architecture"
 description: "Callers to the north, agents to the south, other machines across a link"
 ---
 
-A FAP host sits between two kinds of programs. Callers use it to run agents in the background, and agents use it to be run. The reference host is [omo-harness](https://github.com/sisyphuslabs/omo-harness-skill), and this page describes how it's laid out.
+A FAP host sits between two kinds of programs. Callers use it to run agents in the background, and agents use it to be run. The reference host is [fap-drivers](https://github.com/sisyphuslabs/fap-drivers), and this page describes how it's laid out.
 
 The host has three sides. Callers sit to the north, agents to the south, and hosts on other machines across a link. In the diagram, "FAP core" is the host.
 
@@ -38,7 +38,7 @@ flowchart TB
 
 The host keeps three things.
 
-- The thread store holds each thread's record and its turns, as files in a state folder (`~/.local/state/omo-harness` by default).
+- The thread store holds each thread's record and its turns, as files in a state folder (`~/.local/state/fap-drivers` by default).
 - The event log is one file per thread. Every event an agent reports is appended to it with a sequence number, `seq`, that only goes up.
 - A runner is a background process the host starts per thread. It takes the thread's queued turns in order, drives the agent and exits when the queue is empty.
 
@@ -48,11 +48,11 @@ Because a runner is detached from the caller, the caller can exit while a turn r
 
 Callers reach the host through the SDK, the command line or an MCP server, and all three offer the same calls.
 
-That holds because each call is declared once, as an op under [`scripts/src/ops/`](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/ops), with its name, description, input schema, access level and retry class. The SDK, the command line (`cli.ts call <op>`) and the MCP server (`cli.ts mcp`) are all built from those definitions, as [sdk.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/sdk.md) describes. [Schema](/protocol/schema) lists the ops.
+That holds because each call is declared once, as an op under [`scripts/src/ops/`](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/ops), with its name, description, input schema, access level and retry class. The SDK, the command line (`cli.ts call <op>`) and the MCP server (`cli.ts mcp`) are all built from those definitions, as [sdk.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/sdk.md) describes. [Schema](/protocol/schema) lists the ops.
 
 ## South: four ways to attach an agent
 
-An agent is attached with a spec file or a driver file in `~/.config/omo-harness/drivers/` (or in a folder named by `OMO_HARNESS_DRIVERS`). Once attached, it shows up in `harnesses()` on that machine.
+An agent is attached with a spec file or a driver file in `~/.config/fap-drivers/drivers/` (or in a folder named by `FAP_DRIVERS_PATH`). Once attached, it shows up in `harnesses()` on that machine.
 
 | Attachment | Use it when | Status |
 |---|---|---|
@@ -77,4 +77,4 @@ What changes is the route under the link.
 
 The caller doesn't pick a route. The SDK chooses one per machine, and an answer reads the same on all three. [Other machines](/protocol/link) covers the routes and the frames on the pipe.
 
-<Note>Planned. A relay provider that rides omo's account relay. It's meant to be handed in through `connect({ pipes })`, as described in [link.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md).</Note>
+<Note>Planned. A relay provider that rides omo's account relay. It's meant to be handed in through `connect({ pipes })`, as described in [link.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md).</Note>

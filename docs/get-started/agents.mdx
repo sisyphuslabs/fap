@@ -3,11 +3,11 @@ title: "Agents"
 description: "Agents the reference host runs today"
 ---
 
-The reference host is [omo-harness](https://github.com/sisyphuslabs/omo-harness-skill), the program that starts agents and runs their turns. A caller names an agent by its harness id, the `harness` parameter of `thread_create`. `harnesses()` lists the ids a machine can run.
+The reference host is [fap-drivers](https://github.com/sisyphuslabs/fap-drivers), the program that starts agents and runs their turns. A caller names an agent by its harness id, the `harness` parameter of `thread_create`. `harnesses()` lists the ids a machine can run.
 
 An agent attaches to the host in one of three ways.
 
-- A built-in driver is TypeScript code inside omo-harness that drives one vendor's agent.
+- A built-in driver is TypeScript code inside fap-drivers that drives one vendor's agent.
 - A spec file is a small JSON file that tells the host how to launch an agent. It needs no code in the host.
 - A driver file is a `<id>.ts` file of your own that exports `driver(kit)`, for full control.
 
@@ -26,18 +26,18 @@ An agent attaches to the host in one of three ways.
 
 Where a row names several ways, each one is a surface. A thread takes the first usable surface when it's created and keeps it for life. `harnesses()` lists every row's surfaces in the order a create tries them.
 
-The drivers are in [scripts/src/drivers/](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/drivers), and [harnesses.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/harnesses.md) describes each one.
+The drivers are in [scripts/src/drivers/](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/drivers), and [harnesses.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/harnesses.md) describes each one.
 
 ## Any other agent
 
 | What you have | How it attaches | Source |
 |---|---|---|
-| An agent that speaks FAP | A spec file with `wire: "fap"`. The agent reads and writes FAP frames, one JSON object per line, on its own stdin and stdout | [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts) |
-| An agent that speaks ACP | A spec file with `wire: "acp"`. The host is its ACP client | [wire/acp/](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/src/wire/acp) |
-| An agent with only a terminal UI | A spec file with `wire: "terminal"`. The bundled bridge runs it in a terminal and speaks FAP for it, text only | [hc-terminal.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/bridges/hc-terminal.ts) |
-| A vendor CLI or SDK that needs custom handling | A `<id>.ts` driver file | [attach-a-harness.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/attach-a-harness.md) |
+| An agent that speaks FAP | A spec file with `wire: "fap"`. The agent reads and writes FAP frames, one JSON object per line, on its own stdin and stdout | [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts) |
+| An agent that speaks ACP | A spec file with `wire: "acp"`. The host is its ACP client | [wire/acp/](https://github.com/sisyphuslabs/fap-drivers/blob/master/scripts/src/wire/acp) |
+| An agent with only a terminal UI | A spec file with `wire: "terminal"`. The bundled bridge runs it in a terminal and speaks FAP for it, text only | [hc-terminal.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/bridges/hc-terminal.ts) |
+| A vendor CLI or SDK that needs custom handling | A `<id>.ts` driver file | [attach-a-harness.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/attach-a-harness.md) |
 
-Put the file in `~/.config/omo-harness/drivers/`, or in a folder named by `OMO_HARNESS_DRIVERS`. A file that fails to load shows up under `rejected` in `harnesses()`, with a reason that names the field at fault.
+Put the file in `~/.config/fap-drivers/drivers/`, or in a folder named by `FAP_DRIVERS_PATH`. A file that fails to load shows up under `rejected` in `harnesses()`, with a reason that names the field at fault.
 
 [Spec files](/examples/spec-files) walks through every kind of spec, [An ACP agent](/examples/acp-agent) attaches one that speaks ACP, and [A minimal agent](/examples/minimal-agent) writes an agent that speaks FAP.
 

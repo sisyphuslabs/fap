@@ -9,7 +9,7 @@ A turn can run for seconds or for an hour. A runner, a background process the ho
 
 A monitor is anything that runs a command in the background and tells you about its output. Inside an omo session it's the `tool.monitor` tool, which the examples on this page use. In a plain script it's a child process whose stdout you read.
 
-This page covers the receipt shapes, the `watch` line format, the JSON event stream, how a watch follows a thread on another machine, and how `idempotency_key` makes a retry safe. The full call list is in the [calls reference](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/sdk.md), and the monitor guide is in [monitors.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/monitors.md).
+This page covers the receipt shapes, the `watch` line format, the JSON event stream, how a watch follows a thread on another machine, and how `idempotency_key` makes a retry safe. The full call list is in the [calls reference](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/sdk.md), and the monitor guide is in [monitors.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/monitors.md).
 
 ## The short version
 
@@ -85,7 +85,7 @@ Every call answers `{ kind: "ok", ... }` or `{ kind: "error", error }`. A refusa
 | `error.next_action` | string | no | The call that fixes the problem. Act on it. |
 | `error.details` | object | no | Extra facts, such as `reason`, `link` or `prior_effect`. |
 
-These shapes are defined in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts).
+These shapes are defined in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts).
 
 ## Receipt shapes
 
@@ -103,7 +103,7 @@ This is what `thread_send` and the `prompt` of a local create answer with.
   "delivery": "new_turn",
   "result_path": "<state_dir>/threads/00000000-0000-7000-8000-0000000000c1/turns/t0002/result.json",
   "events_path": "<state_dir>/threads/00000000-0000-7000-8000-0000000000c1/events.ndjson",
-  "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 00000000-0000-7000-8000-0000000000c1 --from t0002",
+  "watch_command": "FAP_DRIVERS_STATE='<state_dir>' bun '<fap-drivers>/scripts/cli.ts' watch 00000000-0000-7000-8000-0000000000c1 --from t0002",
   "address": "<machine>/00000000-0000-7000-8000-0000000000c1"
 }
 ```
@@ -132,7 +132,7 @@ This is what a send to a thread on another machine answers with, and what `promp
   "delivery": "new_turn",
   "remote_result_path": "<remote state_dir>/threads/00000000-0000-7000-8000-0000000000c1/turns/t0001/result.json",
   "remote_events_path": "<remote state_dir>/threads/00000000-0000-7000-8000-0000000000c1/events.ndjson",
-  "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 'build-box/00000000-0000-7000-8000-0000000000c1' --from 't0001'",
+  "watch_command": "FAP_DRIVERS_STATE='<state_dir>' bun '<fap-drivers>/scripts/cli.ts' watch 'build-box/00000000-0000-7000-8000-0000000000c1' --from 't0001'",
   "address": "build-box/00000000-0000-7000-8000-0000000000c1"
 }
 ```
@@ -228,7 +228,7 @@ sequenceDiagram
 On this machine a receipt's `watch_command` reads like this.
 
 ```sh
-OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch <thread id> --from <turn id>
+FAP_DRIVERS_STATE='<state_dir>' bun '<fap-drivers>/scripts/cli.ts' watch <thread id> --from <turn id>
 ```
 
 `--from <turn>` prints that turn and every later one from their start. So a watch armed after the turn ended still prints its `turn_ended` and exits. Without `--follow` it exits after `idle`, once no runner holds the thread.
@@ -338,7 +338,7 @@ A caller that loses the stream resumes with `from_seq` set to one more than the 
 ```js
 await tool.monitor({
   description: "all harness threads",
-  command: `bun ${process.env.HOME}/.agents/skills/omo-harness/scripts/cli.ts watch --all`,
+  command: `bun ${process.env.HOME}/.agents/skills/fap-drivers/scripts/cli.ts watch --all`,
   filter: " turn_ended ",
   persistent: true,
 })
@@ -352,9 +352,9 @@ A device subscription that drops is started again at the next pointer change or 
 
 ## Watching a thread on another machine
 
-A device `watch_command` runs on your machine. It follows the thread through the link, so it's the same command whether the device is reached over ssh, a pipe or the per-call route. The link is described in [link.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md).
+A device `watch_command` runs on your machine. It follows the thread through the link, so it's the same command whether the device is reached over ssh, a pipe or the per-call route. The link is described in [link.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md).
 
-On the pipe route a watch is a `subscribe` request, then `event` notifications from the host. The host sends only as many events as the caller has granted with `credit`. Every frame is one JSON-RPC 2.0 object per line, defined in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+On the pipe route a watch is a `subscribe` request, then `event` notifications from the host. The host sends only as many events as the caller has granted with `credit`. Every frame is one JSON-RPC 2.0 object per line, defined in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
 ### subscribe request
 
@@ -510,7 +510,7 @@ On a device reached over the per-call route the wait is a series of calls of at 
 
 ## Where state lives
 
-The host keeps each thread in `~/.local/state/omo-harness/threads/<id>/`, with `events.ndjson` and `turns/<turn>/result.json`. Move it with `OMO_HARNESS_STATE`.
+The host keeps each thread in `~/.local/state/fap-drivers/threads/<id>/`, with `events.ndjson` and `turns/<turn>/result.json`. Move it with `FAP_DRIVERS_STATE`.
 
 Idempotency keys live beside the threads, one file per key in `<state_dir>/idempotency/<hash>.json`. Every watch form reads the thread's files (`events.ndjson`, the turn folders and the runner lock), so it works whatever process started the thread.
 
@@ -567,12 +567,12 @@ These are the codes the calls on this page can return. Every error carries `mess
 | `message_too_large` | `thread_send`, `thread_create` with `prompt` | The message is over 32768 bytes. | Put the long text in a file and name the file. |
 | `idempotency_conflict` | A keyed send or create | The key was used before with other arguments. | Use a new key, or repeat with the first arguments. |
 | `expected_turn_mismatch` | `thread_send` with `expected_turn_id` | That id isn't the running turn. | Read the thread and send again. |
-| `unsupported` | A steer, `events()`, a link | The harness lacks steer, the thread is a tools `omo` thread with no event stream, the far end speaks another link version (`link_version`), or neither `hc` (herdr-core, a terminal multiplexer) nor `ssh` can reach a machine. | Follow `next_action`, for example send `follow_up` instead of `steer`, or update omo-harness. |
+| `unsupported` | A steer, `events()`, a link | The harness lacks steer, the thread is a tools `omo` thread with no event stream, the far end speaks another link version (`link_version`), or neither `hc` (herdr-core, a terminal multiplexer) nor `ssh` can reach a machine. | Follow `next_action`, for example send `follow_up` instead of `steer`, or update fap-drivers. |
 | `closed` | A send or watch | The thread is closing or archived. | Create a new thread. |
 | `driver_changed` | A send | The spec or driver file changed since the thread was created. | Restore the file or create a new thread. |
 | `device_unavailable` | A device send, read or watch | Another machine didn't answer. `details.reason` says why, for example `delivery_unknown` or `cursor_unknown`. | Read the thread before anything else. For `cursor_unknown`, subscribe again with `from_seq`, `from_turn` or `replay`. |
 
-Each `device_unavailable` reason and its fix is listed in the [Link reference](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md), section 6.
+Each `device_unavailable` reason and its fix is listed in the [Link reference](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md), section 6.
 
 ## Versioning and compatibility
 
@@ -588,11 +588,11 @@ FAP has two version numbers, one for the agent wire and one for the link between
 | `versions` in the link `hello` request | Caller to host | A non-empty list of positive integers, such as `[1]` |
 | `link` in the link `hello` answer | Host to caller | `1` |
 
-The agent wire constant is `FAP_VERSION = 1` in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
+The agent wire constant is `FAP_VERSION = 1` in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts).
 
 ### Version negotiation
 
-On the link, the caller sends `hello { versions: [1] }` before any other frame. A host that answers with another link version is refused as `unsupported` with reason `link_version`, and no call is sent. Update omo-harness on both machines.
+On the link, the caller sends `hello { versions: [1] }` before any other frame. A host that answers with another link version is refused as `unsupported` with reason `link_version`, and no call is sent. Update fap-drivers on both machines.
 
 A host from before the pipe route has no `link serve`, and the caller falls back to the per-call route for that machine. A call to an op the host's `hello` didn't list is refused as `unsupported` before anything is sent.
 
@@ -611,10 +611,10 @@ Receipt `watch_command` lines are for people and monitors. Match on the leading 
 
 ## Worked example: send, watch, read
 
-This example runs a second turn in a local thread and gets woken when it ends. The calls come from [monitors.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/monitors.md) and the SDK in [sdk.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/sdk.md).
+This example runs a second turn in a local thread and gets woken when it ends. The calls come from [monitors.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/monitors.md) and the SDK in [sdk.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/sdk.md).
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 
 const receipt = await fap.thread_send({
@@ -656,6 +656,6 @@ for await (const event of fap.events({ thread: "api-client", until_idle: true, f
 }
 ```
 
-The pipe frames behind a device watch are captured, one line per kind, in [frames.ndjson](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/fixtures/link/frames.ndjson).
+The pipe frames behind a device watch are captured, one line per kind, in [frames.ndjson](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/fixtures/link/frames.ndjson).
 
 <Note>Planned. A relay pipe provider isn't built yet. `omo` threads ride the account relay today, and no `PipeProvider` carries their watches.</Note>
