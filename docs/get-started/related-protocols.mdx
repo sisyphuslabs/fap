@@ -19,7 +19,7 @@ The [Agent Client Protocol](https://agentclientprotocol.com) connects a code edi
 
 ### How much of ACP FAP covers
 
-A generated table, [coverage-acp.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/fecced7/references/coverage-acp.md), lists every method, notification, content block and capability field of the ACP schema, stable and unstable.
+A generated table, [coverage-acp.md](https://github.com/sisyphuslabs/fap-drivers/blob/512d5da/references/coverage-acp.md), lists every method, notification, content block and capability field of the ACP schema, stable and unstable.
 
 Each row names what covers it, and the conformance clause that proves it. A verdict is one of five kinds.
 
@@ -47,4 +47,4 @@ Coverage runs both ways. The [ACP wire](/protocol/acp-wire) attaches any ACP age
 
 MCP gives an agent tools. FAP runs the agent.
 
-The two meet in one place. The FAP calls are also served as an MCP server (`cli.ts mcp`), so an MCP client can start and drive agent threads as tools. That server is built from the same registry of calls as the SDK and the command line, as [sdk.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/sdk.md) describes.
+The two meet in one place. The FAP calls are also served as an MCP server (`cli.ts mcp`), so an MCP client can start and drive agent threads as tools. That server is built from the same registry of calls as the SDK and the command line, as [sdk.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/sdk.md) describes.

@@ -5,7 +5,7 @@ description: "Every FAP v1 operation and its parameters, from the reference regi
 
 An op is one call a caller can make, such as `thread_create`. This page lists every op of FAP v1 with its parameters. The pages named under each op describe what it answers.
 
-The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/omo-harness-skill/blob/5f175c5/scripts/src/ops/index.ts) at commit `5f175c5`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
+The tables are rendered from the op registry in [scripts/src/ops](https://github.com/sisyphuslabs/fap-drivers/blob/508ff2f/scripts/src/ops/index.ts) at commit `508ff2f`. The same data is in this repository as JSON, in [`schema/ops.json`](https://github.com/sisyphuslabs/fap/blob/main/schema/ops.json), where each op's `input` is a JSON Schema.
 
 ## How to read this page
 
@@ -22,7 +22,7 @@ A few rules hold for every op.
 
 Three ops are internal and aren't in the table: `hello`, `thread_receipt` and `fleet_local`. No client has a method for them, though `call(op, params)` still runs each by name. A host that other machines call has to answer them, so [Internal ops](#internal-ops) describes each.
 
-The event streams aren't ops either. `events()`, `subscribe()`, `watch_all()` and `fleet_events()` are methods of the SDK client. [Events](/protocol/events) and [Receipts and watching](/protocol/receipts) cover the first three, and [fleet.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fleet.md) the last.
+The event streams aren't ops either. `events()`, `subscribe()`, `watch_all()` and `fleet_events()` are methods of the SDK client. [Events](/protocol/events) and [Receipts and watching](/protocol/receipts) cover the first three, and [fleet.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fleet.md) the last.
 
 ## Access and retry
 
@@ -62,13 +62,13 @@ Six ops take an `idempotency_key`: `thread_create`, `thread_send`, `thread_retra
 | [`devices`](#devices) | read | read | List the devices available for threads. |
 | [`install`](#install) | full | write | Install the skill on a device. |
 
-A few words in the descriptions need a gloss. A harness is an agent as the host lists it, and a surface is one way of running a harness. A workspace is the folder a client works in, and a client sees only that workspace's threads unless it passes `all_scope`. A device is a named machine, and the fleet is every thread on every machine a caller can reach. The skill is the host software itself, omo-harness, which installs as a folder at `~/.agents/skills/omo-harness`.
+A few words in the descriptions need a gloss. A harness is an agent as the host lists it, and a surface is one way of running a harness. A workspace is the folder a client works in, and a client sees only that workspace's threads unless it passes `all_scope`. A device is a named machine, and the fleet is every thread on every machine a caller can reach. The skill is the host software itself, fap-drivers, which installs as a folder at `~/.agents/skills/fap-drivers`.
 
 ## What a host must offer
 
-omo-harness is the reference host, but any program can be a FAP host. This section says which parts a second host has to implement and which it may leave out. A caller learns what a host offers from the `ops` list its `hello` answers and from each harness's `capabilities` in `harnesses()`, so a host that leaves something out says so there and never fails silently.
+fap-drivers is the reference host, but any program can be a FAP host. This section says which parts a second host has to implement and which it may leave out. A caller learns what a host offers from the `ops` list its `hello` answers and from each harness's `capabilities` in `harnesses()`, so a host that leaves something out says so there and never fails silently.
 
-The reference host also lists eight host-specific coordination ops in its `ops` (`lane_send`, `lane_accept`, `lane_report`, `lane_keep`, `lane_clean`, `lane_env_check`, `lane_versions`, `writes_handoff`): settled as omo-harness extensions outside FAP ([fap#9](https://github.com/sisyphuslabs/fap/issues/9)), so this page doesn't describe them.
+The reference host also lists eight host-specific coordination ops in its `ops` (`lane_send`, `lane_accept`, `lane_report`, `lane_keep`, `lane_clean`, `lane_env_check`, `lane_versions`, `writes_handoff`): settled as fap-drivers extensions outside FAP ([fap#9](https://github.com/sisyphuslabs/fap/issues/9)), so this page doesn't describe them.
 
 | Part | A host must | A host may leave it out by |
 |---|---|---|
@@ -82,7 +82,7 @@ The reference host also lists eight host-specific coordination ops in its `ops` 
 | `json_schema` | apply it where the harness lists `structured_output` (`native` or `prompted`) | leaving `structured_output` out of that harness's `capabilities` and answering `unsupported` |
 | `thread_retract`, `thread_set_model`, `thread_set_reasoning`, `thread_rename`, `devices` | follow this page where it offers them | leaving them out of `ops` |
 | `fleet` | (nothing) | leaving it out. It is the reference host's view across machines, not part of the core; a thread on another machine is still reached by its `<device>/<whole id>` address |
-| `install` | (nothing) | leaving it out. It installs the reference host itself, so it belongs to omo-harness and not to FAP |
+| `install` | (nothing) | leaving it out. It installs the reference host itself, so it belongs to fap-drivers and not to FAP |
 | `events()` with `vocabulary: 2` | serve vocabulary 2 as [Events](/protocol/events#vocabulary-2) describes, and report the vocabularies it serves in `hello` as `vocabularies` | serving vocabulary 1 alone and leaving `vocabularies` out of `hello` |
 | [Requests](/protocol/requests) and `request_answer` | raise every request of an agent on the ACP wire as a `request` and `request_resolved` pair, and settle the first valid answer | leaving `request_answer` out of `ops`, with no ACP wire |
 | [Content blocks](/protocol/content) in `thread_send` and `thread_create` | accept text and resource links, and refuse any other block a surface doesn't list in `capabilities.content` with `unsupported` | taking `message` and `prompt` text only, and answering `unsupported` for `content` |
@@ -104,7 +104,7 @@ A host holds every call to two ceilings and reports both in `hello`.
 
 Either refusal changes nothing. A caller that has seen the host's `hello` refuses the same calls itself before sending them, with `details.device`, and the host checks every call again on arrival.
 
-In the reference host the owner sets both in `~/.config/omo-harness/access.json` on that machine, as `{ "access": "operate", "preset_ceiling": "auto" }`. A field left out stays at the top, so with no file the host limits nothing. A file that can't be read or parsed fails closed to `read` and `read-only`, and each refusal carries `details.config_problem`. The file is read on every call. Only the host's own environment can name another file (`OMO_HARNESS_ACCESS_CONFIG`). A caller can't.
+In the reference host the owner sets both in `~/.config/fap-drivers/access.json` on that machine, as `{ "access": "operate", "preset_ceiling": "auto" }`. A field left out stays at the top, so with no file the host limits nothing. A file that can't be read or parsed fails closed to `read` and `read-only`, and each refusal carries `details.config_problem`. The file is read on every call. Only the host's own environment can name another file (`FAP_DRIVERS_ACCESS_CONFIG`). A caller can't.
 
 The [conformance kit](/examples/minimal-agent#check-it-with-the-conformance-kit) checks an agent as the reference host runs it. It doesn't check a second host: that host is judged against this section and the pages it links.
 
@@ -395,7 +395,7 @@ It answers `{ signed_out: true }`. See [Thread setup](/protocol/thread-setup#sig
 
 Read a fleet snapshot: every thread on every reachable machine, with who started it.
 
-It answers `{ as_of, machines, nodes, roots, external }`. A machine that fails or doesn't answer within `timeout_ms` is a row marked unreachable, with its error. [fleet.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fleet.md) describes the snapshot.
+It answers `{ as_of, machines, nodes, roots, external }`. A machine that fails or doesn't answer within `timeout_ms` is a row marked unreachable, with its error. [fleet.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fleet.md) describes the snapshot.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -449,8 +449,8 @@ On the link, a `thread_receipt` call carries `env_given` and `selector` like the
 
 ### fleet_local
 
-Reads one machine's rows for the fleet snapshot. It takes `{ include_archived? }` and answers `{ machine, host_id, as_of, nodes, aliases, skill_head? }`. [fleet.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fleet.md) describes the rows.
+Reads one machine's rows for the fleet snapshot. It takes `{ include_archived? }` and answers `{ machine, host_id, as_of, nodes, aliases, skill_head? }`. [fleet.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fleet.md) describes the rows.
 
 ## Agent wire frames
 
-The agent wire isn't an op. Its frames are listed in the [overview](/protocol/overview#agent-wire-shapes), [Initialization](/protocol/initialization), [Prompt turn](/protocol/prompt-turn) and [Events](/protocol/events), and defined in [`scripts/src/driver/fap-spec.ts`](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
+The agent wire isn't an op. Its frames are listed in the [overview](/protocol/overview#agent-wire-shapes), [Initialization](/protocol/initialization), [Prompt turn](/protocol/prompt-turn) and [Events](/protocol/events), and defined in [`scripts/src/driver/fap-spec.ts`](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts).

@@ -55,7 +55,7 @@ Spec and driver files that failed to load appear under `rejected` with a reason.
     }
   ],
   "rejected": [
-    { "path": "/home/me/.config/omo-harness/drivers/broken.json", "reason": "FAP spec: fap: must be 1" }
+    { "path": "/home/me/.config/fap-drivers/drivers/broken.json", "reason": "FAP spec: fap: must be 1" }
   ]
 }
 ```
@@ -121,7 +121,7 @@ A harness that can't list models answers `unsupported` with reason `models_unlis
 ```mermaid
 sequenceDiagram
   participant Caller
-  participant Host as Host (omo-harness)
+  participant Host as Host (fap-drivers)
   Caller->>Host: harnesses({ account? })
   Host-->>Caller: { kind: "ok", device, harnesses, rejected }
   Caller->>Host: models({ harness })
@@ -132,7 +132,7 @@ sequenceDiagram
 
 ### Where harnesses come from
 
-The built-in harnesses ship with the host, and their rows have `origin: "builtin"`. Any other agent is attached with a spec file `<id>.json` in `~/.config/omo-harness/drivers/`, or in a folder named by `OMO_HARNESS_DRIVERS`, and its row has `origin: "external"`. The spec type and its checks live in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
+The built-in harnesses ship with the host, and their rows have `origin: "builtin"`. Any other agent is attached with a spec file `<id>.json` in `~/.config/fap-drivers/drivers/`, or in a folder named by `FAP_DRIVERS_PATH`, and its row has `origin: "external"`. The spec type and its checks live in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts).
 
 ```json
 { "fap": 1, "id": "my-agent", "label": "My agent", "wire": "fap",
@@ -252,7 +252,7 @@ A local create answers like this.
     "delivery": "new_turn",
     "result_path": "<state_dir>/threads/01a227d1-.../turns/t0001/result.json",
     "events_path": "<state_dir>/threads/01a227d1-.../events.ndjson",
-    "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 01a227d1-... --from t0001",
+    "watch_command": "FAP_DRIVERS_STATE='<state_dir>' bun '<fap-drivers>/scripts/cli.ts' watch 01a227d1-... --from t0001",
     "address": "<machine>/00000000-0000-7000-8000-0000000000c1"
   }
 }
@@ -346,7 +346,7 @@ The turn's frames after the ack, ending with `turn_ended`, are covered in [Promp
 ```mermaid
 sequenceDiagram
   participant Caller
-  participant Host as Host (omo-harness)
+  participant Host as Host (fap-drivers)
   participant Runner
   participant Agent
   Caller->>Host: thread_create({ harness, prompt, name, ... })
@@ -456,7 +456,7 @@ On this machine a `thread` value can be the id, the alias, the name, or 8 or mor
 
 A thread on another machine is addressed as `<device>/<whole id>`. A `<device>/` address with a name, alias or prefix answers `not_found` with reason `not_a_whole_id`, before the machine is contacted.
 
-By default you see only your workspace's threads. A workspace is the folder the client works in. It's the folder `connect({ workspace })` or `OMO_HARNESS_WORKSPACE` names, else the session's folder inside an omo session, else the current folder. Pass `all_scope: true` to reach the others.
+By default you see only your workspace's threads. A workspace is the folder the client works in. It's the folder `connect({ workspace })` or `FAP_DRIVERS_WORKSPACE` names, else the session's folder inside an omo session, else the current folder. Pass `all_scope: true` to reach the others.
 
 ### Listing threads
 
@@ -598,7 +598,7 @@ Every refusal has the same shape.
 | `error.next_action` | string | no | The call that fixes the problem. Act on it. |
 | `error.details` | object | no | Extra facts, such as `reason`, `supported` or `link`. |
 
-The codes are defined in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts).
+The codes are defined in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts).
 
 | Code | When | Why | What to do |
 |---|---|---|---|
@@ -633,13 +633,13 @@ FAP carries its version in several places.
 
 A spec file whose `fap` isn't `1` doesn't load. It appears under `rejected` with the reason `FAP spec: fap: must be 1`.
 
-On the agent wire, stdout carries frames only. A line on stdout that isn't JSON is ignored, and the host's reducer in [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts) passes over a frame whose `type` it doesn't know. A `turn_ended` with a status it doesn't know counts as `error`.
+On the agent wire, stdout carries frames only. A line on stdout that isn't JSON is ignored, and the host's reducer in [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts) passes over a frame whose `type` it doesn't know. A `turn_ended` with a status it doesn't know counts as `error`.
 
 The call surface is strict about fields. `thread_create`, `thread_rename` and `thread_close` refuse an unknown parameter with `invalid_arguments`.
 
-Between machines, the pipe route is strict too. A line that reads as no frame, or carries a key no frame has, is no frame, and the host closes the pipe without dispatching it. The frames are defined in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+Between machines, the pipe route is strict too. A line that reads as no frame, or carries a key no frame has, is no frame, and the host closes the pipe without dispatching it. The frames are defined in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
-Versions are settled by the link's `hello`. The caller sends the versions it speaks and the host answers the one it speaks. When that isn't one of the caller's, the caller refuses the call with `unsupported` and reason `link_version`, before any call is sent. Update omo-harness on both machines.
+Versions are settled by the link's `hello`. The caller sends the versions it speaks and the host answers the one it speaks. When that isn't one of the caller's, the caller refuses the call with `unsupported` and reason `link_version`, before any call is sent. Update fap-drivers on both machines.
 
 A call to an op the host's `hello` didn't list is refused before it's sent. It answers `unsupported` with `details: { op, host_revision }` and `next_action: device("<name>").install()`.
 
@@ -647,9 +647,9 @@ A call above the host's [ceilings](/protocol/schema#host-ceilings), as its `hell
 
 ## Worked example
 
-This is the check the reference implementation suggests for a new agent: create a thread, read the answer, send a second message, then close. It's described in [fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md), and the client comes from [sdk.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/sdk.ts).
+This is the check the reference implementation suggests for a new agent: create a thread, read the answer, send a second message, then close. It's described in [fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md), and the client comes from [sdk.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/sdk.ts).
 
-First, drop a spec in `~/.config/omo-harness/drivers/my-agent.json`.
+First, drop a spec in `~/.config/fap-drivers/drivers/my-agent.json`.
 
 ```json
 { "fap": 1, "id": "my-agent", "label": "My agent", "wire": "fap",
@@ -659,7 +659,7 @@ First, drop a spec in `~/.config/omo-harness/drivers/my-agent.json`.
 Then run the thread from a Bun script or, inside an omo session, from a `js` eval cell.
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 
 const list = await fap.harnesses()
@@ -681,7 +681,7 @@ const closed = await fap.thread_close({ thread: made.thread.thread })
 // closed.closed is true, and no agent process is left behind
 ```
 
-A complete agent for this flow fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/support/fake-fap.ts) is one, and the generic FAP driver passes the conformance kit against it.
+A complete agent for this flow fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/support/fake-fap.ts) is one, and the generic FAP driver passes the conformance kit against it.
 
 <img className="block dark:hidden" src="/images/diagrams/thread-setup-6-light.svg" alt="Diagram: the worked example, from harnesses to close" />
 <img className="hidden dark:block" src="/images/diagrams/thread-setup-6-dark.svg" alt="Diagram: the worked example, from harnesses to close" />
@@ -691,7 +691,7 @@ A complete agent for this flow fits on one page. [fake-fap.ts](https://github.co
 ```mermaid
 sequenceDiagram
   participant Script
-  participant Host as omo-harness
+  participant Host as fap-drivers
   participant Agent as my-agent
   Script->>Host: harnesses()
   Host-->>Script: rows incl. my-agent

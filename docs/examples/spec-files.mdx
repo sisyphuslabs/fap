@@ -3,13 +3,13 @@ title: "Spec files"
 description: "Attach an agent without writing a driver"
 ---
 
-A spec file attaches an agent to the host without any code in the host. It's a JSON file named `<id>.json` in `~/.config/omo-harness/drivers/`, or in a folder named by `OMO_HARNESS_DRIVERS`. Once it's there, the agent appears in `harnesses()`, the call that lists the agents a machine can run, and callers start threads on it with `harness: "<id>"`.
+A spec file attaches an agent to the host without any code in the host. It's a JSON file named `<id>.json` in `~/.config/fap-drivers/drivers/`, or in a folder named by `FAP_DRIVERS_PATH`. Once it's there, the agent appears in `harnesses()`, the call that lists the agents a machine can run, and callers start threads on it with `harness: "<id>"`.
 
 A spec's `wire` says how the host talks to the agent, and there are three.
 
 ## An agent that speaks FAP
 
-Here `wire` is `fap`. The agent reads and writes FAP frames, one JSON object per line, on its stdin and stdout. The frames are described in [fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md), and [A minimal agent](/examples/minimal-agent) writes one.
+Here `wire` is `fap`. The agent reads and writes FAP frames, one JSON object per line, on its stdin and stdout. The frames are described in [fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md), and [A minimal agent](/examples/minimal-agent) writes one.
 
 ```json
 { "fap": 1, "id": "my-agent", "label": "My agent", "wire": "fap",
@@ -30,7 +30,7 @@ A terminal agent has three limits.
 - It offers only the `full-access` permission preset and no reasoning levels, because the bridge can't answer the agent's dialogs.
 - It reports text only. The bridge sees the answer on the screen and none of the agent's tool calls.
 
-The bridge's code is in [hc-terminal.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/bridges/hc-terminal.ts).
+The bridge's code is in [hc-terminal.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/bridges/hc-terminal.ts).
 
 ## An agent that speaks ACP
 
@@ -73,7 +73,7 @@ console.log(list.rejected)
 A spec that loaded is a row with `origin: "external"`, and `available` says whether its command was found. A file that failed to load shows up under `rejected` with a reason that names the field at fault.
 
 ```json
-{ "path": "/home/me/.config/omo-harness/drivers/broken.json", "reason": "FAP spec: fap: must be 1" }
+{ "path": "/home/me/.config/fap-drivers/drivers/broken.json", "reason": "FAP spec: fap: must be 1" }
 ```
 
 A thread is pinned to the spec file it was created with. If you edit or remove the file, calls on that thread answer `driver_changed`, so restore the file or create a new thread.
@@ -92,4 +92,4 @@ A spec file tells the host which command and environment to spawn. Hosts that lo
 
 When a spec file isn't enough, a `<id>.ts` file in the same folder can export `driver(kit)`. It's built with `kit.rpcDriver`, which runs one process per runner, or `kit.printDriver`, which runs one process per turn.
 
-The built-in drivers in [scripts/src/drivers/](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/drivers) are the examples, and [attach-a-harness.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/attach-a-harness.md) walks through one.
+The built-in drivers in [scripts/src/drivers/](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/drivers) are the examples, and [attach-a-harness.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/attach-a-harness.md) walks through one.

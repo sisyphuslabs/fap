@@ -14,11 +14,11 @@ if (made.kind === "error") {
 }
 ```
 
-This page covers the error answer, every error code, the pipe route's error frames, and how a failed call to another machine tells you whether it ran. If you only call agents on your own machine, the first two sections are all you need. For the calls themselves, see the [FAP reference](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md). For routes and frames between machines, see [link.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md).
+This page covers the error answer, every error code, the pipe route's error frames, and how a failed call to another machine tells you whether it ran. If you only call agents on your own machine, the first two sections are all you need. For the calls themselves, see the [FAP reference](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md). For routes and frames between machines, see [link.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md).
 
 ## The error answer
 
-The shape is defined in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts). Here's a refusal from a call to another machine that didn't answer.
+The shape is defined in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts). Here's a refusal from a call to another machine that didn't answer.
 
 ```json
 {
@@ -76,7 +76,7 @@ These are the keys the reference host sets. Others may appear.
 
 ## Error codes
 
-The full list lives in `ERROR_CODES` in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts).
+The full list lives in `ERROR_CODES` in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts).
 
 | Code | When | Why | What to do |
 |---|---|---|---|
@@ -102,7 +102,7 @@ The full list lives in `ERROR_CODES` in [result.ts](https://github.com/sisyphusl
 
 ## Link failure reasons
 
-A call to another machine that fails says how far it got, because that decides whether you can send it again. The logic lives in [outcome.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/outcome.ts).
+A call to another machine that fails says how far it got, because that decides whether you can send it again. The logic lives in [outcome.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/outcome.ts).
 
 A `not_reached` call can't have run. An `unanswered` call was sent and no whole answer came back, so it may have run.
 
@@ -111,8 +111,8 @@ A `not_reached` call can't have run. An `unanswered` call was sent and no whole 
 | `delivery_unknown` | `device_unavailable` | A call that changes something was sent and never answered. It may have run. | Read the thread (`thread_read`, or `thread_list` for a create) before anything else. A repeat with the same `idempotency_key` and arguments answers the first call's result. |
 | `hello_failed` | `device_unavailable` | The far end didn't answer `hello`. Nothing was sent. | Check the machine with `devices()`, update it with `device(name).install()`, call again. |
 | `link_serve_missing` | `unsupported` | The host there has no `link serve` and the per-call route may not serve it. Nothing was sent. | `device(name).install()`, then call again. |
-| `no_pipe` | `unsupported` | `OMO_HARNESS_LINK=pipe` is set and no pipe can be held. Nothing was sent. | Pass a provider to `connect({ pipes })`, configure `links.json`, use ssh, or unset `OMO_HARNESS_LINK`. |
-| `link_version` | `unsupported` | The far end speaks another link version. Nothing was sent. | Update omo-harness on both machines. |
+| `no_pipe` | `unsupported` | `FAP_DRIVERS_LINK=pipe` is set and no pipe can be held. Nothing was sent. | Pass a provider to `connect({ pipes })`, configure `links.json`, use ssh, or unset `FAP_DRIVERS_LINK`. |
+| `link_version` | `unsupported` | The far end speaks another link version. Nothing was sent. | Update fap-drivers on both machines. |
 | `links_invalid`, `program_missing` | `unsupported` | `links.json` can't be read for that machine, or its program isn't on `PATH`. Nothing was sent. | Fix the entry, or install the program. |
 | `not_served` | `device_unavailable` | A provider passed to `connect({ pipes })` serves nothing for that machine. Nothing was sent. | Pass one that serves it. |
 | `env_not_private` | `unsupported` | A client made with `connect({ env })` met a pipe that isn't private. Nothing was sent. | Connect without `env` for that machine, or use a private pipe. |
@@ -134,7 +134,7 @@ A read whose answer was lost on the pipe route is sent once more on a fresh pipe
 | `not_this_machine` | `not_found` | The address names a thread of another machine. |
 | `no_turn` | `not_found` | `thread_retract` or `thread_interrupt` named a turn the thread doesn't have. |
 | `workspace_scope` | `scope_denied` | The thread belongs to another workspace. `details.workspace` names it. |
-| `bearer_required`, `serve_token_required` | `scope_denied` | The HTTP face got a request without its bearer token, or was asked to serve off the loopback without `OMO_HARNESS_SERVE_TOKEN`. |
+| `bearer_required`, `serve_token_required` | `scope_denied` | The HTTP face got a request without its bearer token, or was asked to serve off the loopback without `FAP_DRIVERS_SERVE_TOKEN`. |
 | `receipt_unscoped` | `scope_denied` | A forwarded receipt names no thread to authorize in this workspace. |
 | `access_ceiling` | `scope_denied` | The op needs more access than the host's ceiling. `details` names the `op`, the `access` it needs and the `ceiling`. Nothing was changed. |
 | `preset_ceiling` | `scope_denied` | The thread would run above the host's preset ceiling: a named preset above it, or `extra_args` or `checks` while it is below `full-access`, or a send to a thread made before the ceiling was lowered. `details` names the `field`, the `preset`, the `ceiling` and the presets `allowed`. Nothing was changed. |
@@ -216,7 +216,7 @@ sequenceDiagram
 
 ## Errors on the pipe frames
 
-The pipe route speaks JSON-RPC 2.0, one object per line. Its frames are defined in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+The pipe route speaks JSON-RPC 2.0, one object per line. Its frames are defined in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
 A call's refusal travels inside a normal `result`, as the call's own `{ kind: "error", error }` answer. A JSON-RPC `error` reply is used only when the request itself failed on the host.
 
@@ -281,7 +281,7 @@ sequenceDiagram
 
 ## Errors at the agent wire
 
-An agent attached over FAP doesn't send error codes. It reports trouble in frames, which the host turns into turn results. The frames are defined in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts) and read in [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts).
+An agent attached over FAP doesn't send error codes. It reports trouble in frames, which the host turns into turn results. The frames are defined in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts) and read in [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts).
 
 ### Rejected prompt
 
@@ -364,7 +364,7 @@ On the pipe route, the caller sends `{ versions: [1] }` and the host answers wit
 
 The pipe route is strict about unknown input. A line that doesn't parse as a known frame, or carries a key no frame defines, is rejected. The host closes the pipe without dispatching it on such a line, on an id that doesn't increase, on a frame before `hello`, or on a second `hello`.
 
-A host from before the pipe route has no `link serve`. The caller falls back to the per-call route and records `old_skill`, unless `OMO_HARNESS_LINK=pipe` is set, in which case it's `unsupported` with `link_serve_missing`.
+A host from before the pipe route has no `link serve`. The caller falls back to the per-call route and records `old_skill`, unless `FAP_DRIVERS_LINK=pipe` is set, in which case it's `unsupported` with `link_serve_missing`.
 
 <Note>Planned. One release before the older-host fallback is removed, it becomes the `link_serve_missing` refusal for every caller.</Note>
 
@@ -372,10 +372,10 @@ A host from before the handshake answers `hello` with `unsupported` and `next_ac
 
 ## Worked example
 
-This example follows section 2 of [fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md). It creates a thread on another machine and handles a refusal the way the error answer is meant to be used.
+This example follows section 2 of [fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md). It creates a thread on another machine and handles a refusal the way the error answer is meant to be used.
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 const far = fap.device("build-box")
 
@@ -397,7 +397,7 @@ if (made.kind === "error") {
 const read = await far.thread_read({ thread: made.thread.thread, wait_ms: 120_000 })
 ```
 
-If the pipe ended after the create went out, the answer looks like this. The `next_action` text comes from `recoveryAction` in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts).
+If the pipe ended after the create went out, the answer looks like this. The `next_action` text comes from `recoveryAction` in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts).
 
 ```json
 {
@@ -446,7 +446,7 @@ From a shell, `cli.ts call` prints the same kind of answer as JSON. Add `idempot
 
 ```sh
 echo '{"harness":"agy","prompt":"Reply with: pong"}' |
-  bun ~/.agents/skills/omo-harness/scripts/cli.ts call thread_create --device build-box
+  bun ~/.agents/skills/fap-drivers/scripts/cli.ts call thread_create --device build-box
 ```
 
 `cli.ts thread <verb>` prints a refusal as `error: <code>: <message>`, then `hint: <next_action>` when the refusal has one, and exits 1. An MCP tool returns it with `isError: true`.

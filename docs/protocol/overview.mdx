@@ -16,7 +16,7 @@ The pages in this section use these words the same way throughout.
 | Term | Meaning |
 |---|---|
 | Caller | The program that makes calls: a script, an orchestrator or another agent. |
-| Host | The program that answers calls, starts agent processes and keeps threads. The reference host is [omo-harness](https://github.com/sisyphuslabs/omo-harness-skill). |
+| Host | The program that answers calls, starts agent processes and keeps threads. The reference host is [fap-drivers](https://github.com/sisyphuslabs/fap-drivers). |
 | Agent | The process that does the work and speaks the agent wire. |
 | Harness | An agent as the host lists it. `harnesses()` lists them, and `thread_create` takes one by its id. |
 | Surface | One way of running a harness, such as an SDK or a one-shot print mode. A thread keeps the surface it was created on. |
@@ -26,7 +26,7 @@ The pages in this section use these words the same way throughout.
 | Receipt | The answer to a message you sent. It says how to wait for the turn. |
 | Device | A named machine. `device(name)` returns the same calls, run there. |
 | Link | The connection from a caller to a host, on this machine or another one. |
-| State folder | Where the host keeps threads, written `<state_dir>` in paths. It's `~/.local/state/omo-harness` unless `OMO_HARNESS_STATE` names another. |
+| State folder | Where the host keeps threads, written `<state_dir>` in paths. It's `~/.local/state/fap-drivers` unless `FAP_DRIVERS_STATE` names another. |
 | Workspace | The folder a client works in. New threads run there, and a client sees only its workspace's threads unless a call passes `all_scope: true`. |
 
 ## The whole flow
@@ -63,9 +63,9 @@ sequenceDiagram
 
 | Wire | Between | Carries | Defined in |
 |---|---|---|---|
-| Call surface | Caller and host | Calls such as `thread_create`, each answered `{ kind: "ok" }` or `{ kind: "error" }` | [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts) |
-| Agent wire | Host and one agent process | One JSON frame per line on the agent's stdin and stdout | [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts) |
-| Link | A caller on one machine and the host on another | JSON-RPC 2.0, one object per line | [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts) |
+| Call surface | Caller and host | Calls such as `thread_create`, each answered `{ kind: "ok" }` or `{ kind: "error" }` | [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts) |
+| Agent wire | Host and one agent process | One JSON frame per line on the agent's stdin and stdout | [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts) |
+| Link | A caller on one machine and the host on another | JSON-RPC 2.0, one object per line | [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts) |
 
 ## Call surface shapes
 
@@ -436,7 +436,7 @@ The agent wire is forgiving. A stdout line that isn't JSON is ignored, a frame w
 
 The link is strict. Its caller sends `hello` with `versions: [1]` and the host answers `link: 1`.
 
-A host that speaks none of the listed versions answers `hello` with error code 3 and its own versions in `data.versions`, dispatches nothing more on that pipe and ends it. The caller compares too: when the host's `link` isn't a version the caller speaks, the caller refuses the call itself. Either way the call answers `unsupported` with reason `link_version`. Update omo-harness on both machines.
+A host that speaks none of the listed versions answers `hello` with error code 3 and its own versions in `data.versions`, dispatches nothing more on that pipe and ends it. The caller compares too: when the host's `link` isn't a version the caller speaks, the caller refuses the call itself. Either way the call answers `unsupported` with reason `link_version`. Update fap-drivers on both machines.
 
 A link line with an unknown key, an unknown method, or one that isn't JSON-RPC 2.0 is no frame. The host closes the pipe without dispatching it, and does the same for a non-increasing id, a frame before `hello`, or a second `hello`.
 
@@ -448,19 +448,19 @@ A host from before the pipe route has no `link serve`. The caller records `old_s
 
 ## Worked example
 
-This example runs a FAP agent end to end. The agent is a spec plus a program that speaks the wire, as the test stand-in [fake-fap.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/support/fake-fap.ts) does in one file.
+This example runs a FAP agent end to end. The agent is a spec plus a program that speaks the wire, as the test stand-in [fake-fap.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/support/fake-fap.ts) does in one file.
 
-First, the spec goes in `~/.config/omo-harness/drivers/my-agent.json`. Its shape is checked by `specProblem` in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
+First, the spec goes in `~/.config/fap-drivers/drivers/my-agent.json`. Its shape is checked by `specProblem` in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts).
 
 ```json
 { "fap": 1, "id": "my-agent", "label": "My agent", "wire": "fap",
   "command": ["my-agent", "--fap"], "steer": true, "resume": true, "usage": "tokens" }
 ```
 
-Then a caller creates a thread and waits for the turn, using the SDK the way [references/fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md) shows.
+Then a caller creates a thread and waits for the turn, using the SDK the way [references/fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md) shows.
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 const made = await fap.thread_create({ harness: "my-agent", prompt: "Reply with: pong" })
 if (made.kind === "error") throw new Error(`${made.error.code}: ${made.error.next_action}`)
@@ -480,7 +480,7 @@ On the agent's stdin and stdout the turn reads like this. Lines starting `>` are
 < {"type":"turn_ended","status":"success"}
 ```
 
-The host folds these frames with `reduce` and `outcomeOf` in [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts). With no `response` on `turn_ended`, the answer is the joined `assistant` text, `pong`.
+The host folds these frames with `reduce` and `outcomeOf` in [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts). With no `response` on `turn_ended`, the answer is the joined `assistant` text, `pong`.
 
 `usage` becomes `total_tokens: 121`, and `read.turn` shows `status: "success"`, `response: "pong"` and the usage. A second `thread_send` starts a process with `FAP_SESSION=sess-42`, and `thread_close` leaves no process behind.
 

@@ -5,7 +5,7 @@ description: "What is built and what is planned"
 
 This page lists what FAP does today and what's still on the way. It also shows the wire shapes that are already built, so you can see where each planned piece will attach.
 
-FAP ("for agent protocol") is the one interface that omo-harness, the reference host, speaks. A caller uses it to run agents in the background, here or on another machine, and an agent uses it to be run. The full description lives in [references/fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md).
+FAP ("for agent protocol") is the one interface that fap-drivers, the reference host, speaks. A caller uses it to run agents in the background, here or on another machine, and an agent uses it to be run. The full description lives in [references/fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md).
 
 ## Status
 
@@ -27,13 +27,13 @@ FAP ("for agent protocol") is the one interface that omo-harness, the reference 
 | Structured output through a `submit_output` tool | planned |
 | Message queue editing (`thread_queue`) | planned |
 
-Two words in this table need a gloss. A slice is one piece of work, and `A3`, `A4` and `A8` are the names the [ACP coverage table](https://github.com/sisyphuslabs/omo-harness-skill/blob/fecced7/references/coverage-acp.md) gives the slices. A face is one way callers reach the host: the SDK, the command line, the MCP server, and the [ACP face](/protocol/acp-face), which speaks ACP to an editor.
+Two words in this table need a gloss. A slice is one piece of work, and `A3`, `A4` and `A8` are the names the [ACP coverage table](https://github.com/sisyphuslabs/fap-drivers/blob/512d5da/references/coverage-acp.md) gives the slices. A face is one way callers reach the host: the SDK, the command line, the MCP server, and the [ACP face](/protocol/acp-face), which speaks ACP to an editor.
 
 ## What's built: the three layers
 
 FAP has three layers you can use today. Callers make thread calls. The host talks to each agent over the agent wire. A call to another machine crosses a link, the connection to that machine's host.
 
-Each layer has its own shapes, shown below. The agent wire is defined in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts), and the link frames in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+Each layer has its own shapes, shown below. The agent wire is defined in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts), and the link frames in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
 ### Call results
 
@@ -64,7 +64,7 @@ Every call answers one of two shapes. A call throws only for a corrupt state fil
 | `error.next_action` | string | no | The call that fixes the problem; act on it |
 | `error.details` | object | no | Extra facts, such as `link`, `reason`, `device` or `idempotency_key` |
 
-The shapes come from [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts).
+The shapes come from [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts).
 
 ### Agent wire, host to agent
 
@@ -101,7 +101,7 @@ The host writes one JSON object per line on the agent's stdin.
 | `status` | string | yes, on `ack` | For a prompt: `active`, `queued` or `rejected`. For a steer: `applied` or `not_applied` |
 | `reason` | string | no | Why a prompt was rejected |
 
-A prompt ack with any other status counts as rejected. A steer ack that isn't `applied` counts as `not_applied`, as [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts) reads it.
+A prompt ack with any other status counts as rejected. A steer ack that isn't `applied` counts as `not_applied`, as [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts) reads it.
 
 ### Agent wire, events while a turn runs
 
@@ -139,7 +139,7 @@ A prompt ack with any other status counts as rejected. A steer ack that isn't `a
 
 ### Agent spec file
 
-An agent is attached by a spec file, `<id>.json`, in `~/.config/omo-harness/drivers/` or a folder named by `OMO_HARNESS_DRIVERS`.
+An agent is attached by a spec file, `<id>.json`, in `~/.config/fap-drivers/drivers/` or a folder named by `FAP_DRIVERS_PATH`.
 
 ```json
 { "fap": 1, "id": "my-agent", "label": "My agent", "wire": "fap",
@@ -293,7 +293,7 @@ sequenceDiagram
 
 ## Errors
 
-Every error body carries one of these codes. The list is fixed in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts), and [references/sdk.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/sdk.md) explains each.
+Every error body carries one of these codes. The list is fixed in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts), and [references/sdk.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/sdk.md) explains each.
 
 | Code | When | Why | What to do |
 |---|---|---|---|
@@ -329,16 +329,16 @@ On the pipe route, a line that isn't a frame, or carries a key no frame has, clo
 
 A call's parameters refuse unknown fields with `invalid_arguments`, because every op's schema but `install`'s sets `additionalProperties: false`. `install` drops a name it doesn't know. An op the host's `hello` didn't list is refused `unsupported` before anything is sent, with `details.host_revision`.
 
-A host from before the pipe route has no `link serve`. The caller records `old_skill` and uses the per-call route for ten minutes, unless `OMO_HARNESS_LINK=pipe` is set, which refuses with `link_serve_missing`.
+A host from before the pipe route has no `link serve`. The caller records `old_skill` and uses the per-call route for ten minutes, unless `FAP_DRIVERS_LINK=pipe` is set, which refuses with `link_serve_missing`.
 
 ## Worked example
 
-This example runs an agent through the SDK and checks it the way a caller would. It's taken from [references/fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md), and the agent side matches the frames in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
+This example runs an agent through the SDK and checks it the way a caller would. It's taken from [references/fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md), and the agent side matches the frames in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts).
 
 First, add the spec file for `my-agent` shown above. It then shows up in `harnesses()`.
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 const made = await fap.thread_create({ harness: "my-agent", prompt: "Reply with pong" })
 if (made.kind === "error") throw new Error(`${made.error.code}: ${made.error.next_action}`)
@@ -358,7 +358,7 @@ On the agent's stdin and stdout, that create runs one turn like this.
 
 Since `turn_ended` has no `response`, the answer is the joined `assistant` text, `pong`. A second `thread_send` continues the conversation, and `thread_close` leaves no process behind.
 
-A complete agent fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/support/fake-fap.ts) is one, and the generic FAP driver passes the conformance kit against it.
+A complete agent fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/support/fake-fap.ts) is one, and the generic FAP driver passes the conformance kit against it.
 
 ## Planned work
 

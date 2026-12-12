@@ -7,7 +7,7 @@ A turn starts with a prompt and ends with one `turn_ended`. Nothing about the tu
 
 This page covers both ends of a turn. A caller sends a message with `thread_send`, and the host hands it to the agent over the agent wire as a `prompt` frame. The agent reports its work in event frames and ends the turn, and the caller reads the result with `thread_read`.
 
-The agent wire is described in full in [fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md), and its frames are listed in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts).
+The agent wire is described in full in [fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md), and its frames are listed in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts).
 
 <img className="block dark:hidden" src="/images/diagrams/prompt-turn-light.svg" alt="Diagram: a prompt, its ack, the turn's events and turn_ended" />
 <img className="hidden dark:block" src="/images/diagrams/prompt-turn-dark.svg" alt="Diagram: a prompt, its ack, the turn's events and turn_ended" />
@@ -135,7 +135,7 @@ A send on this machine answers with a receipt.
   "delivery": "new_turn",
   "result_path": "<state_dir>/threads/<id>/turns/t0002/result.json",
   "events_path": "<state_dir>/threads/<id>/events.ndjson",
-  "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch <thread id> --from t0002",
+  "watch_command": "FAP_DRIVERS_STATE='<state_dir>' bun '<fap-drivers>/scripts/cli.ts' watch <thread id> --from t0002",
   "address": "<machine>/00000000-0000-7000-8000-0000000000c1"
 }
 ```
@@ -164,7 +164,7 @@ A send to a thread on another machine answers a device receipt instead. Its two 
   "delivery": "new_turn",
   "remote_result_path": "<remote state_dir>/threads/<id>/turns/t0002/result.json",
   "remote_events_path": "<remote state_dir>/threads/<id>/events.ndjson",
-  "watch_command": "OMO_HARNESS_STATE='<state_dir>' bun '<omo-harness>/scripts/cli.ts' watch 'build-box/<thread>' --from 't0002'",
+  "watch_command": "FAP_DRIVERS_STATE='<state_dir>' bun '<fap-drivers>/scripts/cli.ts' watch 'build-box/<thread>' --from 't0002'",
   "address": "build-box/00000000-0000-7000-8000-0000000000c1"
 }
 ```
@@ -208,7 +208,7 @@ sequenceDiagram
 
 </Accordion>
 
-Never poll for the end of a turn. Run `watch_command` in the background and read the thread when it exits. [Receipts and watching](/protocol/receipts) shows how, and [monitors.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/monitors.md) is the reference.
+Never poll for the end of a turn. Run `watch_command` in the background and read the thread when it exits. [Receipts and watching](/protocol/receipts) shows how, and [monitors.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/monitors.md) is the reference.
 
 ## The prompt frame
 
@@ -554,11 +554,11 @@ The host is lenient about what it reads from the agent.
 
 The caller side is strict instead. `thread_send` refuses unknown parameters with `invalid_arguments`.
 
-Calls to another machine ride the link, which has its own version. Its `hello` carries `versions: [1]`, and a far end that speaks another link version is refused `unsupported` with reason `link_version`. [link.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md) covers it.
+Calls to another machine ride the link, which has its own version. Its `hello` carries `versions: [1]`, and a far end that speaks another link version is refused `unsupported` with reason `link_version`. [link.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md) covers it.
 
 ## Worked example
 
-The host folds an agent's frames into one turn with `reduce` and reads the ending with `outcomeOf`, both in [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts). This is one turn, line by line, as it crosses the wire.
+The host folds an agent's frames into one turn with `reduce` and reads the ending with `outcomeOf`, both in [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts). This is one turn, line by line, as it crosses the wire.
 
 ```text
 host  → {"type":"prompt","id":"p2","turn_id":"t0002","message":"Also add a regression test"}
@@ -589,4 +589,4 @@ The `usage` frame becomes `{ input_tokens: 1200, output_tokens: 310, cache_read_
 
 Had the agent sent `{"type":"turn_ended","status":"finished"}`, the outcome would be `status: "error"` with `error: "the agent ended the turn with status \"finished\""`.
 
-A complete agent that speaks this wire fits on one page, and [fake-fap.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/support/fake-fap.ts) is one. The generic FAP driver passes the conformance kit against it.
+A complete agent that speaks this wire fits on one page, and [fake-fap.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/support/fake-fap.ts) is one. The generic FAP driver passes the conformance kit against it.

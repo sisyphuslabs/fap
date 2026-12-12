@@ -10,7 +10,7 @@ A caller is any program that starts agent threads and drives them through FAP: a
 Most callers run the same loop. They create a thread with a prompt, wait for the turn, read the answer, then send a follow-up or close the thread.
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 
 const made = await fap.thread_create({ harness: "claude", prompt: "Summarize README.md" })
@@ -53,7 +53,7 @@ The loop above is the whole pattern. `connect()` takes options for another state
 
 ```sh
 echo '{"harness":"claude","prompt":"Summarize README.md"}' |
-  bun ~/.agents/skills/omo-harness/scripts/cli.ts call thread_create
+  bun ~/.agents/skills/fap-drivers/scripts/cli.ts call thread_create
 ```
 
 `cli.ts thread <verb>` takes the same parameters as flags, and `cli.ts thread --help` lists the verbs. It prints a refusal as `error: <code>: <message>`, then `hint: <next_action>` when the refusal has one, and exits 1.

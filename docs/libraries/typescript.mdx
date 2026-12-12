@@ -3,22 +3,22 @@ title: "TypeScript"
 description: "The reference SDK"
 ---
 
-The reference SDK ships with [omo-harness](https://github.com/sisyphuslabs/omo-harness-skill), the reference host. It has no runtime dependency, and Bun 1.4 or newer runs it straight from the `.ts` sources, so there's nothing to build and no package to install from a registry.
+The reference SDK ships with [fap-drivers](https://github.com/sisyphuslabs/fap-drivers), the reference host. It has no runtime dependency, and Bun 1.4 or newer runs it straight from the `.ts` sources, so there's nothing to build and no package to install from a registry.
 
 ## Install
 
 Clone the host and link it at the path the examples import from.
 
 ```sh
-gh repo clone sisyphuslabs/omo-harness-skill ~/.omo-harness-skill-src
+gh repo clone sisyphuslabs/fap-drivers ~/.fap-drivers-skill-src
 mkdir -p ~/.agents/skills
-ln -sfn ~/.omo-harness-skill-src ~/.agents/skills/omo-harness
+ln -sfn ~/.fap-drivers-skill-src ~/.agents/skills/fap-drivers
 ```
 
 ## Connect and call
 
 ```js
-const { connect } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { connect } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 const fap = connect()
 
 const made = await fap.thread_create({ harness: "claude", prompt: "hi" })
@@ -37,7 +37,7 @@ Every call answers `{ kind: "ok", ... }` or `{ kind: "error", error: { code, mes
 A call throws only for a corrupt state file or a bug. The event streams are the exception. `events()` throws when the thread can't be found or followed, and the error it throws is a `Refusal` whose `body` holds the same `{ code, message, next_action?, details? }`.
 
 ```js
-const { Refusal } = await import(`${process.env.HOME}/.agents/skills/omo-harness/scripts/sdk.ts`)
+const { Refusal } = await import(`${process.env.HOME}/.agents/skills/fap-drivers/scripts/sdk.ts`)
 try {
   for await (const event of fap.events({ thread: "no-such-thread", until_idle: true })) console.log(event.kind)
 } catch (error) {
@@ -72,15 +72,15 @@ A device client has `harnesses`, `models`, the `thread_*` calls, `events`, `inst
 
 | Option | Default | Effect |
 |---|---|---|
-| `state_dir` | `$OMO_HARNESS_STATE`, else `~/.local/state/omo-harness` | Where threads are kept. |
-| `workspace` | `$OMO_HARNESS_WORKSPACE`, then the session's folder inside an omo session, then the current folder | New threads run here, and only its threads are visible unless a call passes `all_scope: true`. |
+| `state_dir` | `$FAP_DRIVERS_STATE`, else `~/.local/state/fap-drivers` | Where threads are kept. |
+| `workspace` | `$FAP_DRIVERS_WORKSPACE`, then the session's folder inside an omo session, then the current folder | New threads run here, and only its threads are visible unless a call passes `all_scope: true`. |
 | `bins` | `{}` | A binary per harness id, used ahead of what the driver finds on `PATH`. |
-| `home` | The user's home | Where `~/.config/omo-harness` is looked up. |
+| `home` | The user's home | Where `~/.config/fap-drivers` is looked up. |
 | `env` | `process.env` | The environment every agent this client starts gets. |
 | `pipes` | None | Your own pipe providers, asked first when a call goes to another machine. A provider is an object with `name`, `private` and `open(device)`, and `open` returns a two-way line pipe to that machine. See [Another machine](/examples/another-machine#your-own-transport). |
 | `tools` | None | Inside an omo session, the eval cell's `tool` object. With it, threads of the `omo` harness run through the session's thread tools, where they'd otherwise go through the omo CLI. |
-| `skill_roots` | `$OMO_HARNESS_SKILL_ROOTS`, else omo's skill folders | Folders whose skills are handed to a new agent. |
-| `memory_root` | `$OMO_HARNESS_MEMORY_ROOT`, else `~/.omo/memory/agents` | Where omo keeps per-project memory. |
+| `skill_roots` | `$FAP_DRIVERS_SKILL_ROOTS`, else omo's skill folders | Folders whose skills are handed to a new agent. |
+| `memory_root` | `$FAP_DRIVERS_MEMORY_ROOT`, else `~/.omo/memory/agents` | Where omo keeps per-project memory. |
 
 The last two matter only to callers that are omo sessions. A tenth option, `handed_env`, is set by the host's own command line when a call arrives from another machine.
 
@@ -90,15 +90,15 @@ A client reads these from its environment, which is `process.env` or the `env` y
 
 | Variable | Effect |
 |---|---|
-| `OMO_HARNESS_STATE` | Moves the state folder. |
-| `OMO_HARNESS_WORKSPACE` | Names the workspace. |
-| `OMO_HARNESS_DRIVERS` | Adds folders of spec and driver files, as a path list. They're read after `~/.config/omo-harness/drivers`. |
-| `OMO_HARNESS_TRANSPORT` | `hc` or `ssh`. Forces how other machines are reached. |
-| `OMO_HARNESS_LINK` | `exec` keeps every call to another machine on the per-call route. `pipe` requires a pipe and refuses the call when none can be held. |
-| `OMO_HARNESS_LINK_STRICT` | `1` passes every parameter and result of a local call through JSON, so a local test sees what a remote caller would. |
-| `OMO_HARNESS_KILL_AFTER_MS` | How long an interrupted turn may take before its process group is killed. Default 10000. |
+| `FAP_DRIVERS_STATE` | Moves the state folder. |
+| `FAP_DRIVERS_WORKSPACE` | Names the workspace. |
+| `FAP_DRIVERS_PATH` | Adds folders of spec and driver files, as a path list. They're read after `~/.config/fap-drivers/drivers`. |
+| `FAP_DRIVERS_TRANSPORT` | `hc` or `ssh`. Forces how other machines are reached. |
+| `FAP_DRIVERS_LINK` | `exec` keeps every call to another machine on the per-call route. `pipe` requires a pipe and refuses the call when none can be held. |
+| `FAP_DRIVERS_LINK_STRICT` | `1` passes every parameter and result of a local call through JSON, so a local test sees what a remote caller would. |
+| `FAP_DRIVERS_KILL_AFTER_MS` | How long an interrupted turn may take before its process group is killed. Default 10000. |
 
-`OMO_HARNESS_LINK_STRICT` has one gap. It doesn't reach this machine's part of `fleet_events` and `watch_all`, because those two streams read this machine's threads directly. Every other local call goes through the local link, the in-process route, which is where the JSON pass happens. The routes are described in [link.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md).
+`FAP_DRIVERS_LINK_STRICT` has one gap. It doesn't reach this machine's part of `fleet_events` and `watch_all`, because those two streams read this machine's threads directly. Every other local call goes through the local link, the in-process route, which is where the JSON pass happens. The routes are described in [link.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md).
 
 ## Other exports
 
@@ -111,16 +111,16 @@ A client reads these from its environment, which is `process.env` or the `env` y
 | `release_watches()` | Lets a process that stops on a signal end its streams' watch counts at once. |
 | Types | `ConnectOptions`, `ThreadView`, `TurnView`, `Receipt`, `ThreadEvent`, `ErrorCode`, `PipeProvider`, `Pipe` and the rest of the call and answer types. |
 
-[sdk.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/sdk.md) is the full reference.
+[sdk.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/sdk.md) is the full reference.
 
 ## Without TypeScript
 
 The same calls are available from a shell. `cli.ts call` takes a call's parameters as JSON on stdin and prints the JSON answer.
 
 ```sh
-echo '{"harness":"claude","prompt":"hi"}' | bun ~/.agents/skills/omo-harness/scripts/cli.ts call thread_create
+echo '{"harness":"claude","prompt":"hi"}' | bun ~/.agents/skills/fap-drivers/scripts/cli.ts call thread_create
 ```
 
-`bun cli.ts mcp` serves them as MCP tools. The SDK lives in [`scripts/sdk.ts`](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/sdk.ts) and the CLI in [`scripts/cli.ts`](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/cli.ts).
+`bun cli.ts mcp` serves them as MCP tools. The SDK lives in [`scripts/sdk.ts`](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/sdk.ts) and the CLI in [`scripts/cli.ts`](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/cli.ts).
 
 <Note>Planned. SDKs in other languages.</Note>

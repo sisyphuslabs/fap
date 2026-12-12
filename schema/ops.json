@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from sisyphuslabs/omo-harness-skill scripts/src/ops by scripts/tools/render-ops-schema.ts",
+  "$comment": "Generated from sisyphuslabs/fap-drivers scripts/src/ops by scripts/tools/render-ops-schema.ts",
   "version": 1,
   "errors": [
     "invalid_arguments",

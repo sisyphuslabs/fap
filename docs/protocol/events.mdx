@@ -9,7 +9,7 @@ This page covers both ends of that stream. First comes what an agent writes, the
 
 The two ends use different names. An agent's frames carry a `type`, such as `assistant` or `tool_start`. The events a caller reads carry a `kind`, such as `assistant` or `tool`, and there are fewer of them: the host joins text pieces into one event, stores a tool's start and end as two `tool` events, and keeps thinking, usage and notices in the log without streaming them.
 
-The wire is defined in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts). The host folds frames into a turn in [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts).
+The wire is defined in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts). The host folds frames into a turn in [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts).
 
 ## Overview
 
@@ -24,7 +24,7 @@ The wire is defined in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness
 | `session` | `id`, `file?` | Where to resume this conversation next time. |
 | `turn_ended` | `status`, `response?`, `error?` | The last frame of the turn. |
 
-The agent sends these frames only while a turn runs. The host sends its own frames (`hello`, `prompt`, `steer`, `abort`), which [the FAP reference](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md) describes in section 5.
+The agent sends these frames only while a turn runs. The host sends its own frames (`hello`, `prompt`, `steer`, `abort`), which [the FAP reference](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md) describes in section 5.
 
 ## Rules of the stream
 
@@ -380,7 +380,7 @@ A caller that loses the stream resumes with `from_seq` set to one more than the 
 
 You don't write these frames yourself. `events()` and the watch command send them for you when the thread is on another machine. This section is for reading a trace or writing a host.
 
-On another machine, a subscription rides the pipe route as JSON-RPC 2.0, one object per line. The frames are defined in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts), and [the link reference](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/link.md) covers the whole route.
+On another machine, a subscription rides the pipe route as JSON-RPC 2.0, one object per line. The frames are defined in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts), and [the link reference](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/link.md) covers the whole route.
 
 ### subscribe request
 
@@ -537,9 +537,9 @@ A pipe that died before the first cursor came back ends with `cursor_unknown` wh
 | `device_unavailable` with reason `cursor_unknown` | A device subscription's pipe was lost before its start came back. | No `from_seq`, `from_turn` or `replay` was given, so the start is unknown. | Subscribe again with `from_seq`, `from_turn` or `replay`. |
 | `device_unavailable` with reason `link_closed` | The link was closed before the subscription began, or another link ended its pipe. | Nothing more is sent on a closed link. | Subscribe from the last `seq` through an open link. |
 | `device_unavailable` with reason `hello_failed` | The far end didn't answer `hello`. | The pipe didn't start or its process ended. | Check the machine with `devices()`, then `device(name).install()`. |
-| `unsupported` with reason `link_version` | The far end speaks another link version. | No common version. Nothing was sent. | Update omo-harness on both machines. |
+| `unsupported` with reason `link_version` | The far end speaks another link version. | No common version. Nothing was sent. | Update fap-drivers on both machines. |
 
-The full code list lives in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts). Act on `next_action`, since it names the call that fixes the problem.
+The full code list lives in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts). Act on `next_action`, since it names the call that fixes the problem.
 
 ## Versioning and compatibility
 
@@ -564,7 +564,7 @@ A host from before the pipe route has no `link serve`. The caller records `old_s
 
 ## Worked example
 
-This trace follows one turn through the host's reducer in [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts). A complete agent that writes frames like these is [fake-fap.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/tests/support/fake-fap.ts).
+This trace follows one turn through the host's reducer in [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts). A complete agent that writes frames like these is [fake-fap.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/tests/support/fake-fap.ts).
 
 The agent writes these lines on stdout:
 

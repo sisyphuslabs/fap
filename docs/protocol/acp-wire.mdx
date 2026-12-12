@@ -5,7 +5,7 @@ description: "Attaching an agent that speaks the Agent Client Protocol"
 
 An agent that already speaks the [Agent Client Protocol](https://agentclientprotocol.com) (ACP) attaches to a FAP host with one spec file and no code. The spec's `wire` is `acp`. The host then acts as the agent's ACP client: it negotiates a version, opens and resumes sessions, sends prompts, folds every `session/update` into a FAP event, and answers what the agent asks of its client.
 
-This page covers the spec file, version choice, what the host declares and reads, presets, and what the host answers. The code is in [scripts/src/wire/acp/](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/src/wire/acp), and [The ACP agent example](/examples/acp-agent) attaches one agent step by step.
+This page covers the spec file, version choice, what the host declares and reads, presets, and what the host answers. The code is in [scripts/src/wire/acp/](https://github.com/sisyphuslabs/fap-drivers/blob/master/scripts/src/wire/acp), and [The ACP agent example](/examples/acp-agent) attaches one agent step by step.
 
 ## Overview
 
@@ -100,7 +100,7 @@ Each surface of the harness's row then carries the capabilities below and an `ac
 | `auth`, `auth.logout` | `account`, `account.logout` | Signing in and out, with [`account_login` and `account_logout`](/protocol/thread-setup#signing-in) |
 | Unstable `fork`, `options`, `status`, `title`, `auth.status` | `fork`, `models`, `recover`, `rename`, `account.status` | The matching call: `fork_from`, `models`, recovery after a runner died, `thread_rename`, and `harnesses({ account: true })` |
 
-The map is data in [capabilities.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/src/wire/acp/capabilities.ts), and the coverage table checks every capability row against it. The host never sends a method or field the agent did not advertise, and a FAP call that needs a missing capability is refused with `unsupported` before anything is sent.
+The map is data in [capabilities.ts](https://github.com/sisyphuslabs/fap-drivers/blob/master/scripts/src/wire/acp/capabilities.ts), and the coverage table checks every capability row against it. The host never sends a method or field the agent did not advertise, and a FAP call that needs a missing capability is refused with `unsupported` before anything is sent.
 
 An agent may send shapes outside the pinned ACP schema, such as a `models` object beside `modes`, `usage` in a prompt reply, or `_meta` keys with meaning. The host reads these where it knows them and keeps the rest unchanged. What it writes always matches the schema.
 

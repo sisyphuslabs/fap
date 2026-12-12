@@ -5,7 +5,7 @@ description: "Serving FAP threads to an editor as an ACP agent"
 
 A host also speaks ACP the other way round. `cli.ts acp` is an ACP agent on its stdin and stdout, and behind it is a FAP thread of any harness, on this machine or another. An editor that can run an ACP agent, such as Zed, can therefore drive Claude Code, Codex, an agent on the [ACP wire](/protocol/acp-wire) or one that speaks FAP, all with the same command.
 
-A face is one way callers reach the host, beside the SDK, the command line and the MCP server. Like them, the ACP face is built on the SDK alone, so it can do nothing a caller couldn't do with FAP calls. The code is in [scripts/src/faces/acp/](https://github.com/sisyphuslabs/omo-harness-skill/blob/main/scripts/src/faces/acp).
+A face is one way callers reach the host, beside the SDK, the command line and the MCP server. Like them, the ACP face is built on the SDK alone, so it can do nothing a caller couldn't do with FAP calls. The code is in [scripts/src/faces/acp/](https://github.com/sisyphuslabs/fap-drivers/blob/master/scripts/src/faces/acp).
 
 ## Running it
 
@@ -32,7 +32,7 @@ Zed runs an ACP agent from a command in its settings:
   "agent_servers": {
     "Codex through FAP": {
       "command": "bun",
-      "args": ["/home/me/.agents/skills/omo-harness/scripts/cli.ts", "acp", "--harness", "codex"]
+      "args": ["/home/me/.agents/skills/fap-drivers/scripts/cli.ts", "acp", "--harness", "codex"]
     }
   }
 }

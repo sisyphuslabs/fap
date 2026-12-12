@@ -18,7 +18,7 @@ An agent attached with `wire: "fap"` writes one JSON object per line on stdout w
 
 The pair shares an `id`. A `tool_end` with `failed: true` adds one to the turn's `failures` count, which `thread_read` shows.
 
-The host stores each frame as a `tool` event in the thread's event log, and a caller reads it back with `events()` or the receipt's watch command. The frames are defined in [fap-spec.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-spec.ts) and read by [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts).
+The host stores each frame as a `tool` event in the thread's event log, and a caller reads it back with `events()` or the receipt's watch command. The frames are defined in [fap-spec.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-spec.ts) and read by [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts).
 
 An agent attached with `wire: "terminal"` reports no tool calls, because the terminal bridge sees only the agent's answer. Its turns carry no `failures`.
 
@@ -75,7 +75,7 @@ The host stores each tool frame as a `tool` event in the thread's `events.ndjson
 
 `content` is always a string. To read a tool's input as an object, parse the start event's `content` with `JSON.parse`.
 
-The watch command prints the same event as one line, `tool <turn id> <tool name>`, as [monitors.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/monitors.md) describes.
+The watch command prints the same event as one line, `tool <turn id> <tool name>`, as [monitors.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/monitors.md) describes.
 
 ### The tool call entity (vocabulary 2)
 
@@ -214,7 +214,7 @@ The rest of this section is about built-in drivers. A runner, the host process t
 | `auto` | None. The agent's own policy has already let through what it could prove safe, and the host declines whatever it still asks. |
 | `read-only` | None. |
 
-Each answer is logged as a `notice` event, such as `declined command (read-only)` or `allowed file_change (accept-edits)`. On the ACP wire the answer is also a `request` and `request_resolved` pair, and a thread created with a `requests` setting lets a caller answer first. The table is in [approvals.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/approvals.ts), and [harnesses.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/harnesses.md) lists the mode each driver maps a preset to.
+Each answer is logged as a `notice` event, such as `declined command (read-only)` or `allowed file_change (accept-edits)`. On the ACP wire the answer is also a `request` and `request_resolved` pair, and a thread created with a `requests` setting lets a caller answer first. The table is in [approvals.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/approvals.ts), and [harnesses.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/harnesses.md) lists the mode each driver maps a preset to.
 
 <img className="block dark:hidden" src="/images/diagrams/tool-calls-2-light.svg" alt="Diagram: a preset declines an approval" />
 <img className="hidden dark:block" src="/images/diagrams/tool-calls-2-dark.svg" alt="Diagram: a preset declines an approval" />
@@ -239,7 +239,7 @@ sequenceDiagram
 
 ## Errors
 
-Every call answers `{ kind: "ok", ... }` or `{ kind: "error", error: { code, message, next_action?, details? } }`. The codes are listed in [result.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/result.ts).
+Every call answers `{ kind: "ok", ... }` or `{ kind: "error", error: { code, message, next_action?, details? } }`. The codes are listed in [result.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/result.ts).
 
 | Code | When | Why | What to do |
 |---|---|---|---|
@@ -267,11 +267,11 @@ A spec file must carry `"fap": 1`. Any other value is rejected with the reason `
 | Version negotiation on the agent wire | None. The host sends `hello` with `fap: 1`. |
 | Version negotiation on the link (the JSON-RPC pipe a call to another machine rides) | The caller sends `hello` with `versions: [1]` and the host answers the version it speaks. When that's a version the caller lacks, the caller refuses the call as `unsupported` with reason `link_version`, and nothing more is sent. |
 
-The link's frames are in [frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/link/frames.ts).
+The link's frames are in [frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/link/frames.ts).
 
 ## Worked example
 
-This walks three tool calls through one turn of an agent on `wire: "fap"`. The frames are read by the reducer in [fap-frames.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/driver/fap-frames.ts), and the failures are counted in [failures.ts](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/scripts/src/core/failures.ts).
+This walks three tool calls through one turn of an agent on `wire: "fap"`. The frames are read by the reducer in [fap-frames.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/driver/fap-frames.ts), and the failures are counted in [failures.ts](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/scripts/src/core/failures.ts).
 
 The agent's first edit fails. Its `tool_end` carries a field the host doesn't know, `retries`.
 
@@ -318,4 +318,4 @@ const read = await fap.thread_read({ thread: "my-agent-b4ee1ed6", wait_ms: 120_0
 
 Two calls failed, and the agent edited its way past both. Had the turn ended after `call_8`, `since_last_edit` would be 2, and the transcript would be worth reading before trusting the answer.
 
-A complete agent that speaks this wire fits on one page, and [A minimal agent](/examples/minimal-agent) builds one. The full protocol description is in [fap.md](https://github.com/sisyphuslabs/omo-harness-skill/blob/6e35377/references/fap.md).
+A complete agent that speaks this wire fits on one page, and [A minimal agent](/examples/minimal-agent) builds one. The full protocol description is in [fap.md](https://github.com/sisyphuslabs/fap-drivers/blob/e00a0e4/references/fap.md).
