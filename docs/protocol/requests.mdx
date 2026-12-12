@@ -5,7 +5,7 @@ description: "Permission requests and questions an agent raises, and who answers
 
 An agent sometimes stops and asks: may I run this command, may I edit this file, which of these options do you want. The runner that drives the agent has no person in front of it, and the caller that could answer may be on another machine. So FAP makes the question an event on the thread's stream and the answer an ordinary call.
 
-This page covers the `request` and `request_resolved` events, the `request_answer` call, the thread's `requests` setting that decides how long a request waits, and who may allow what. Requests are raised by agents on the [ACP wire](/protocol/acp-wire). The built-in drivers for other agents still answer by preset alone, as [Tool calls](/protocol/tool-calls#permissions) describes.
+This page covers the `request` and `request_resolved` events, the `request_answer` call, the thread's `requests` setting that decides how long a request waits, and who may allow what. Requests are raised by agents on the [ACP wire](/protocol/acp-wire); native `request` / `request_answer` frames on the `fap: 1` agent wire are [planned](/protocol/roadmap#planned-work). The built-in drivers for other agents still answer by preset alone, as [Tool calls](/protocol/tool-calls#permissions) describes.
 
 ## Overview
 

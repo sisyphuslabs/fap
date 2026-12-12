@@ -26,6 +26,7 @@ FAP ("for agent protocol") is the one interface that fap-drivers, the reference 
 | Per-op access levels and the preset ceiling, enforced on every face | built |
 | Structured output through a `submit_output` tool | planned |
 | Message queue editing (`thread_queue`) | planned |
+| Agent wire `content` blocks and `request` / `request_answer` frames | planned |
 
 Two words in this table need a gloss. A slice is one piece of work, and `A3`, `A4` and `A8` are the names the [ACP coverage table](https://github.com/sisyphuslabs/fap-drivers/blob/512d5da/references/coverage-acp.md) gives the slices. A face is one way callers reach the host: the SDK, the command line, the MCP server, and the [ACP face](/protocol/acp-face), which speaks ACP to an editor.
 
@@ -370,6 +371,10 @@ A complete agent fits on one page. [fake-fap.ts](https://github.com/sisyphuslabs
 
 
 <Note>Planned. Structured output through a `submit_output` tool, and message queue editing through `thread_queue`.</Note>
+
+<Note>Planned. Additive extensions to the `fap: 1` agent wire so native `wire: "fap"` agents can accept [content blocks](/protocol/content) and raise [requests](/protocol/requests) without switching to ACP:
+- **Content blocks on `prompt` and `steer`**: an optional `content` field carrying FAP content blocks (gated by an optional `content` list in the spec file, e.g. `["image", "audio", "resource"]`, with `message` still populated for text-only fallback).
+- **Requests and answers**: an agent-to-host `{ "type": "request", "request_id", "request_kind", "approval_kind"?, "title", "description"?, "subject"?, "options"?, "schema"?, "url"?, "blocking": true, "turn_id"? }` frame paired with a host-to-agent `{ "type": "request_answer", "request_id", "outcome": "answered" | "cancelled", "option_id"?, "answer"?, "comment"? }` frame, mapped onto FAP's existing `request` / `request_resolved` events and `request_answer` op. Because `fap: 1` ignores unknown frame types and extra fields, both extensions are backward-compatible.</Note>
 
 ## Open questions
 

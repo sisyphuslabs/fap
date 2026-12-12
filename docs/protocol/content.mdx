@@ -42,7 +42,7 @@ An agent that reads only text still gets the words. For it, the turn's message i
 
 ## Capabilities
 
-`harnesses()` lists, for each surface, which block types the agent takes beyond text and resource links, in `capabilities.content`. Text and resource links are always taken. For an agent on the [ACP wire](/protocol/acp-wire) the list comes from the agent's own `promptCapabilities`.
+`harnesses()` lists, for each surface, which block types the agent takes beyond text and resource links, in `capabilities.content`. Text and resource links are always taken. For an agent on the [ACP wire](/protocol/acp-wire) the list comes from the agent's own `promptCapabilities`. Agents on the `fap: 1` agent wire currently take text and joined resource links only; native `content` frames on the agent wire are [planned](/protocol/roadmap#planned-work).
 
 A block the surface doesn't take is refused at the call with `unsupported`, before anything reaches the agent. `details` names the `harness`, `kind: "content"`, the `wanted` block type, the `supported` types (text and resource links included) and `reason: "content_unsupported"`. The host never drops a block silently.
 
