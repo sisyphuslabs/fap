@@ -15,4 +15,6 @@ for spec in specs/tla/*.tla.ts; do tla "$spec" -noTE || exit 1; done
 - `ack-window` starts with the second prompt on the wire. Only its matching acceptance opens the response window. Drop untagged frames before acceptance and previous-turn tags even after it. Remove either guard in `receive` to see the difference.
 - `queue-ack` adds a third, locally queued turn. An agent's `queued` acknowledgement still occupies the wire. Allow dispatch while the middle turn is `queued` to violate exclusivity.
 
+- `borrowed-terminal` checks that takeover drains pending dispatch before enabling human input. Remove the pending check in release to admit a second writer. Removing the freshness check from commit lets a delayed dispatch reach a replacement.
+
 `manifest.json` maps each model to its protocol documents. The models do not establish liveness, cover unbounded queues, or test an actual host. As negative controls in disposable copies, allow an unanswered pipe write to retry, remove the running-turn check from dispatch, or skip the host check in publish. Each change should produce a counterexample.

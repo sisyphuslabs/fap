@@ -402,6 +402,51 @@ Treat the reference as a hint. Before showing a terminal, check the caller's acc
 
 The reference grants no access or control. Only one controller may drive the conversation at a time. Taking over requires a separate, explicit handoff that releases the previous controller and verifies the active conversation and terminal instance again. When closing a thread, the host may end its verified `owned` terminal. For `borrowed`, it must release the association and leave the terminal running, even on force close.
 
+### Borrowing an existing terminal (proposal)
+
+A person may want to give a thread work in the exact conversation already open
+in their terminal, then take over again. The application that controls that
+terminal is its owner. The host borrows permission to submit turns through that
+owner. The owner keeps the process, conversation, launch settings and native
+permission prompts.
+
+This is an optional, host-local arrangement. It adds no field to `thread_create`
+or other Link calls. A terminal address, a session id and a `terminal_ref` are
+all insufficient to acquire it. A host that offers borrowing follows these rules.
+
+1. **Select.** The owner explicitly selects a live terminal and the conversation
+   currently running there. Check the machine, terminal instance, harness, working
+   folder and native conversation. Require an idle target and the same explicit
+   permission opt-in as an interactive terminal. Refuse an ambiguous, busy or
+   already controlled target. Never launch a replacement on refusal.
+2. **Bind.** Reserve that target for one writer. Associate a fresh thread with
+   the owner's live grant. Each grant gets a fresh binding identifier. A fresh
+   view may include `ownership: "borrowed"` only while the owner can still
+   verify the association. A provider can check a private binding instead of
+   relabelling the person's terminal. A reader obtains no authority to send.
+3. **Dispatch.** Accept messages only from the authorized controller. Check the
+   grant, current conversation and terminal again at dispatch, including for
+   queued turns. Only the owner may commit input. Leave folder trust, tool
+   approval and other native prompts to the person. Record only the work
+   submitted through this thread. Do not import the terminal's prior history.
+4. **Return.** On takeover, revoke new submissions first. Withdraw pending
+   input, wait for the owner to settle any in-flight dispatch, and acknowledge
+   release before enabling another writer. Acknowledging release says nothing
+   about completion of work already delivered. An unconfirmed delivery must
+   not be retried automatically. A new grant requires explicit selection.
+5. **Close or lose contact.** Closing or force-closing releases the association
+   without killing, removing or interrupting the person's terminal. An interrupt
+   of the borrowed turn stops the controller's work and cannot authorize an
+   unrelated keystroke. A replacement terminal, lost owner, changed conversation
+   or restart invalidates the grant. Keep the transcript, omit the live
+   reference and refuse further input until explicitly authorized again.
+
+For example, a client selects the already running agent in `t7`, grants a review
+and watches the result through the normal turn receipt. While another review is
+queued the person requests control. The owner blocks the queued review, drains
+the active delivery and returns control. A subsequent close leaves `t7` live.
+Even if another agent later appears at `t7`, the old grant stays invalid.
+
 ### Retrying a create
 
 A create repeated with the same `idempotency_key` and the same arguments answers the first thread. With other arguments it's `idempotency_conflict`.

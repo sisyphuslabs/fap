@@ -71,6 +71,14 @@
         "docs/protocol/steering.mdx",
         "docs/protocol/schema.mdx"
       ]
+    },
+    {
+      "id": "borrowed-terminal",
+      "spec": "specs/tla/borrowed-terminal.tla.ts",
+      "watch": [
+        "docs/protocol/thread-setup.mdx",
+        "docs/protocol/steering.mdx"
+      ]
     }
   ]
 }
